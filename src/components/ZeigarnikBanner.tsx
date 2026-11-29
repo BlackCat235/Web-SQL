@@ -1,14 +1,15 @@
 import React from 'react';
 import type { LessonModule } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
-import { Sparkles, AlertCircle } from 'lucide-react';
+import { Sparkles, AlertCircle, ArrowRight } from 'lucide-react';
 
 interface ZeigarnikBannerProps {
   currentModule: LessonModule;
   onSelectChallenge: (challengeId: string) => void;
+  onOpenNextCase?: () => void;
 }
 
-export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({ currentModule, onSelectChallenge }) => {
+export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({ currentModule, onSelectChallenge, onOpenNextCase }) => {
   const { completedChallenges, currentChallengeId } = useGameStore();
 
   const totalChallenges = currentModule.challenges.length;
@@ -20,7 +21,7 @@ export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({ currentModule,
     <div className="bg-neo-yellow border-b-4 border-black px-4 py-2.5 shadow-neo-sm">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         {/* Caso en curso y Efecto Zeigarnik */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="bg-black text-neo-yellow font-black text-xs px-2 py-0.5 border border-black uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5 text-neo-yellow" />
             {isCaseClosed ? 'CASO RESUELTO' : 'CASO ABIERTO'}
@@ -28,11 +29,21 @@ export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({ currentModule,
           <span className="font-extrabold text-sm sm:text-base text-black tracking-tight">
             {currentModule.caseName}
           </span>
-          {!isCaseClosed && (
+          {!isCaseClosed ? (
             <span className="hidden lg:inline-flex items-center gap-1 text-xs font-bold bg-white text-black border border-black px-2 py-0.5">
               <AlertCircle className="w-3 h-3 text-red-600" />
               ¡Faltan {pendingCount} {pendingCount === 1 ? 'pista' : 'pistas'} para cerrar el caso!
             </span>
+          ) : (
+            onOpenNextCase && (
+              <button
+                onClick={onOpenNextCase}
+                className="inline-flex items-center gap-1 text-xs font-black bg-neo-green hover:bg-[#34e275] text-black border-2 border-black px-2.5 py-0.5 shadow-neo-sm active:translate-y-0.5 animate-pulse"
+              >
+                <span>Siguiente Caso</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
+              </button>
+            )
           )}
         </div>
 

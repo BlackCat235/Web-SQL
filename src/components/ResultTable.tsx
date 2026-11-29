@@ -70,12 +70,12 @@ export const ResultTable: React.FC<ResultTableProps> = ({
               </div>
             </div>
 
-            {validation.success && hasNextChallenge && onNextChallenge && (
+            {validation.success && onNextChallenge && (
               <button
                 onClick={onNextChallenge}
-                className="self-end sm:self-auto neo-btn bg-black text-white hover:bg-stone-800 text-xs py-1.5 px-3 flex items-center gap-1.5 shrink-0"
+                className="self-end sm:self-auto neo-btn bg-black text-white hover:bg-stone-800 text-xs py-1.5 px-3 flex items-center gap-1.5 shrink-0 shadow-neo-sm active:translate-y-0.5"
               >
-                <span>Siguiente Pista</span>
+                <span>{hasNextChallenge ? 'Siguiente Pista' : '🎉 Ver Siguiente Caso'}</span>
                 <ArrowRight className="w-3.5 h-3.5 text-neo-yellow" />
               </button>
             )}

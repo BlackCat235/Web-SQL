@@ -12,6 +12,7 @@ import { LegalPage } from './components/LegalPage';
 import { SchemaViewerModal } from './components/SchemaViewerModal';
 import { BadgeCollectionModal } from './components/BadgeCollectionModal';
 import { AuthModal } from './components/AuthModal';
+import { CaseCompletedModal } from './components/CaseCompletedModal';
 
 import { LESSON_MODULES } from './data/modules';
 import { sqlEngine } from './engine/sqlEngine';
@@ -36,6 +37,8 @@ export const App: React.FC = () => {
   // Módulo y Reto actuales
   const currentModule = LESSON_MODULES.find(m => m.id === currentModuleId) || LESSON_MODULES[0];
   const currentChallenge = currentModule.challenges.find(c => c.id === currentChallengeId) || currentModule.challenges[0];
+  const currentModIndex = LESSON_MODULES.findIndex(m => m.id === currentModule.id);
+  const nextModule = currentModIndex < LESSON_MODULES.length - 1 ? LESSON_MODULES[currentModIndex + 1] : null;
 
   // Estado del editor y ejecución
   const [editorCode, setEditorCode] = useState<string>('');
@@ -53,6 +56,7 @@ export const App: React.FC = () => {
   const [isSchemaModalOpen, setIsSchemaModalOpen] = useState<boolean>(false);
   const [isBadgesModalOpen, setIsBadgesModalOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [isCaseCompletedModalOpen, setIsCaseCompletedModalOpen] = useState<boolean>(false);
 
   // Inicializar el esquema cuando cambia el módulo
   const setupModuleSchema = useCallback(async (schemaSql: string) => {
@@ -127,6 +131,14 @@ export const App: React.FC = () => {
 
         // Registrar progreso y XP en Zustand
         completeChallenge(currentChallenge.id, currentChallenge.xpReward, usedHintsInCurrentChallenge);
+
+        // Si es la última pista del caso, abrir modal de caso completado tras breve pausa
+        const isLastChallengeOfModule = currentChallenge.id === currentModule.challenges[currentModule.challenges.length - 1].id;
+        if (isLastChallengeOfModule) {
+          setTimeout(() => {
+            setIsCaseCompletedModalOpen(true);
+          }, 700);
+        }
       }
 
       // En móvil, si ejecutó la consulta, cambiar automáticamente a la pestaña de resultados para verla
@@ -157,19 +169,8 @@ export const App: React.FC = () => {
       setCurrentChallenge(currentModule.id, nextC.id);
       setMobileTab('editor');
     } else {
-      // Si completó el módulo entero y es invitado, invitarlo a registrarse
-      if (useGameStore.getState().isGuest) {
-        setIsAuthModalOpen(true);
-        return;
-      }
-
-      // Si está registrado, pasar al siguiente caso
-      const currentModIndex = LESSON_MODULES.findIndex(m => m.id === currentModule.id);
-      if (currentModIndex < LESSON_MODULES.length - 1) {
-        const nextMod = LESSON_MODULES[currentModIndex + 1];
-        setCurrentChallenge(nextMod.id, nextMod.challenges[0].id);
-        setMobileTab('case');
-      }
+      // Es la última pista: abrir el modal de caso resuelto
+      setIsCaseCompletedModalOpen(true);
     }
   };
 
@@ -208,6 +209,7 @@ export const App: React.FC = () => {
               setCurrentChallenge(currentModule.id, challengeId);
               setMobileTab('editor');
             }}
+            onOpenNextCase={() => setIsCaseCompletedModalOpen(true)}
           />
 
           {/* Pestañas de Navegación Rápida para Móviles en el Campus */}
@@ -332,6 +334,22 @@ export const App: React.FC = () => {
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
+      />
+
+      <CaseCompletedModal
+        isOpen={isCaseCompletedModalOpen}
+        onClose={() => setIsCaseCompletedModalOpen(false)}
+        currentModule={currentModule}
+        nextModule={nextModule}
+        onProceedToNextModule={(nextModId) => {
+          const nextMod = LESSON_MODULES.find(m => m.id === nextModId);
+          if (nextMod) {
+            setCurrentChallenge(nextMod.id, nextMod.challenges[0].id);
+            setMobileTab('editor');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        onRequireAuth={() => setIsAuthModalOpen(true)}
       />
     </div>
   );
