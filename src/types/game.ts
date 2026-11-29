@@ -15,10 +15,19 @@ export interface UserRank {
   badgeColor: string;
 }
 
+export interface ChallengeTheory {
+  concept: string; // Título del concepto (ej: "¿Qué es SELECT y cómo funciona?")
+  explanation: string; // Explicación pedagógica paso a paso desde cero
+  syntax: string; // Sintaxis general del comando
+  inPlainSpanish: string; // Cómo se traduce y lee en lenguaje humano cotidiano
+  detectiveTip?: string; // Regla de oro o tip práctico
+}
+
 export interface LessonChallenge {
   id: string;
   title: string;
   subtitle: string;
+  theory?: ChallengeTheory; // Lección teórica didáctica desde cero
   storyContext: string; // Narrativa inmersiva del caso
   objective: string; // Qué debe lograr la consulta
   canonicalQuery: string; // Solución esperada

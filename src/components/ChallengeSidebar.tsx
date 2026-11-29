@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { LessonChallenge, LessonModule } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
-import { Target, Compass, Lightbulb, Check, Layers } from 'lucide-react';
+import { Target, Compass, Lightbulb, Check, Layers, BookOpen, Sparkles, HelpCircle } from 'lucide-react';
 
 interface ChallengeSidebarProps {
   module: LessonModule;
@@ -22,6 +22,7 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
 }) => {
   const { completedChallenges, isGuest } = useGameStore();
   const [revealedHints, setRevealedHints] = useState<number[]>([]);
+  const [showFullTheory, setShowFullTheory] = useState<boolean>(true);
   const isCompleted = !!completedChallenges[challenge.id];
 
   const handleRevealHint = (index: number) => {
@@ -98,18 +99,73 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
           </p>
         </div>
 
-        {/* Narrativa del Caso */}
+        {/* 1. SECCIÓN PEDAGÓGICA: APRENDE LA TÉCNICA (DESDE CERO) */}
+        {challenge.theory && (
+          <div className="border-2 border-black bg-blue-50/50 shadow-neo-sm overflow-hidden">
+            <div className="bg-neo-cyan border-b-2 border-black p-2.5 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-tight text-black">
+                <BookOpen className="w-4 h-4 text-black shrink-0" />
+                <span>Aprende la Técnica: {challenge.theory.concept}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFullTheory(!showFullTheory)}
+                className="text-[10px] font-mono font-bold bg-white border border-black px-1.5 py-0.5 hover:bg-stone-100"
+              >
+                {showFullTheory ? 'Ocultar' : 'Ver'}
+              </button>
+            </div>
+
+            {showFullTheory && (
+              <div className="p-3 space-y-2.5 text-xs">
+                {/* Explicación paso a paso para novatos */}
+                <p className="text-stone-800 leading-relaxed font-medium">
+                  {challenge.theory.explanation}
+                </p>
+
+                {/* Diagrama de sintaxis */}
+                <div className="bg-stone-900 border border-black p-2 text-stone-200 font-mono text-[11px] space-y-1">
+                  <div className="text-[10px] font-sans font-bold text-neo-yellow uppercase tracking-wider flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Estructura de la sentencia:</span>
+                  </div>
+                  <code className="text-neo-yellow font-black block">
+                    {challenge.theory.syntax}
+                  </code>
+                </div>
+
+                {/* Traducción al lenguaje humano cotidiano */}
+                <div className="bg-white border border-black p-2 flex items-start gap-1.5 text-[11px] font-semibold text-stone-800">
+                  <span className="font-black text-black shrink-0">💬 En cristiano:</span>
+                  <span className="italic text-stone-700">«{challenge.theory.inPlainSpanish}»</span>
+                </div>
+
+                {/* Tip del Detective */}
+                {challenge.theory.detectiveTip && (
+                  <div className="bg-amber-100/70 border border-amber-900/30 p-2 text-[11px] text-amber-950 font-medium flex items-start gap-1.5">
+                    <HelpCircle className="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Regla de oro:</strong> {challenge.theory.detectiveTip}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 2. NARRATIVA DEL CASO */}
         <div className="bg-stone-50 border-2 border-black p-3 shadow-neo-sm">
           <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-black mb-1">
             <Compass className="w-3.5 h-3.5 text-blue-600" />
-            <span>Contexto del Caso</span>
+            <span>Contexto del Caso (Investigación)</span>
           </div>
           <p className="text-xs text-stone-700 leading-relaxed font-medium">
             {challenge.storyContext}
           </p>
         </div>
 
-        {/* Objetivo Principal */}
+        {/* 3. OBJETIVO / TU MISIÓN */}
         <div className="bg-neo-yellow/30 border-2 border-black p-3.5 shadow-neo-sm">
           <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-black mb-1.5">
             <Target className="w-4 h-4 text-black" />
@@ -130,15 +186,15 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
           )}
         </div>
 
-        {/* Sistema de Pistas Progresivas */}
-        <div className="space-y-2 pt-2">
+        {/* 4. SISTEMA DE PISTAS PROGRESIVAS (ZEIGARNIK) */}
+        <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1">
               <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
               Pistas de Investigación ({challenge.hints.length})
             </span>
             <span className="text-[10px] font-bold text-stone-500">
-              {revealedHints.length === 0 ? 'Sin usar pistas (+25 XP bono)' : 'Pistas consultadas'}
+              {revealedHints.length === 0 ? 'Sin pistas (+25 XP bono)' : 'Pistas consultadas'}
             </span>
           </div>
 
