@@ -1,0 +1,179 @@
+import React from 'react';
+import { useGameStore } from '../store/useGameStore';
+import { getUserRank, getNextRank } from '../data/badges';
+import { Flame, Trophy, Database, ShieldCheck, Home, Compass, Sparkles, UserPlus } from 'lucide-react';
+import { APP_VERSION } from '../constants/version';
+
+interface HeaderProps {
+  currentView: 'inicio' | 'campus' | 'politicas' | 'terminos';
+  onNavigate: (view: 'inicio' | 'campus' | 'politicas' | 'terminos') => void;
+  onOpenBadges: () => void;
+  onOpenSchema: () => void;
+  onOpenAuth: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({
+  currentView,
+  onNavigate,
+  onOpenBadges,
+  onOpenSchema,
+  onOpenAuth
+}) => {
+  const { xp, streakDays, username, isGuest, unlockedBadges } = useGameStore();
+
+  const currentRank = getUserRank(xp);
+  const { nextRank, xpNeeded, progressPercent } = getNextRank(xp);
+
+  return (
+    <header className="border-b-4 border-black bg-white px-3 sm:px-4 py-2.5 sticky top-0 z-30 shadow-neo">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+        {/* Logo y Navegación Global */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => onNavigate('inicio')}
+              className="bg-neo-yellow border-2 border-black px-2.5 py-1 font-black text-lg tracking-tight shadow-neo-sm transform -rotate-1 flex items-center gap-1.5 transition-transform active:translate-y-0.5"
+            >
+              <img src="/favicon.svg" alt="SQLab Logo" className="w-5 h-5 shrink-0" />
+              <span>SQLab</span>
+              <span className="text-[10px] bg-black text-white px-1 py-0.2 rounded-none font-bold uppercase">ES</span>
+            </button>
+            <span className="hidden sm:inline-block text-[10px] font-mono font-black bg-stone-100 border border-black px-1.5 py-0.5 shadow-neo-sm">
+              {APP_VERSION}
+            </span>
+          </div>
+
+          {/* Selector de Vistas: Inicio vs Campus */}
+          <nav className="flex items-center gap-1 bg-stone-100 p-0.5 border border-black text-xs font-bold">
+            <button
+              onClick={() => onNavigate('inicio')}
+              className={`px-2 py-1 flex items-center gap-1 transition-colors ${
+                currentView === 'inicio' ? 'bg-black text-white' : 'text-stone-700 hover:text-black'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Inicio</span>
+            </button>
+            <button
+              onClick={() => onNavigate('campus')}
+              className={`px-2 py-1 flex items-center gap-1 transition-colors ${
+                currentView === 'campus' ? 'bg-neo-yellow text-black font-black' : 'text-stone-700 hover:text-black'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Campus</span>
+              {currentView !== 'campus' && (
+                <span className="w-1.5 h-1.5 rounded-full bg-neo-green inline-block animate-pulse" />
+              )}
+            </button>
+          </nav>
+        </div>
+
+        {/* Gamificación Central: Modo Invitado vs Usuario Registrado */}
+        {isGuest ? (
+          /* MODO INVITADO / DEMO */
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-yellow-100 border-2 border-black px-2.5 py-1 shadow-neo-sm text-xs font-bold text-stone-800">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="font-black uppercase tracking-wider text-[11px] text-black">
+                Modo Demo
+              </span>
+              {xp > 0 && (
+                <span className="bg-black text-neo-yellow font-mono px-1.5 py-0.2 text-[10px] font-black ml-1">
+                  +{xp} XP acumulados
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={onOpenAuth}
+              className="hidden sm:flex items-center gap-1 text-[11px] font-black uppercase bg-neo-green hover:bg-[#32e073] text-black border-2 border-black px-2.5 py-1 shadow-neo-sm transition-transform active:translate-y-0.5"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Guardar en Cuenta</span>
+            </button>
+          </div>
+        ) : (
+          /* USUARIO REGISTRADO: PANEL COMPLETO */
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Rango y Nivel */}
+            <div className="flex flex-col items-end">
+              <div className="flex items-center gap-1">
+                <span className={`text-[11px] font-black px-2 py-0.5 border-2 border-black ${currentRank.badgeColor} shadow-neo-sm`}>
+                  Lvl {currentRank.level}: {currentRank.title}
+                </span>
+                <span className="text-[11px] font-mono font-bold bg-black text-neo-yellow px-1.5 py-0.5 border-2 border-black">
+                  {xp} XP
+                </span>
+              </div>
+              {nextRank && (
+                <div className="w-24 sm:w-32 mt-0.5 flex items-center gap-1">
+                  <div className="flex-1 h-1.5 bg-stone-200 border border-black overflow-hidden">
+                    <div
+                      className="h-full bg-neo-green transition-all duration-300"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                  <span className="text-[9px] font-bold text-stone-600">
+                    -{xpNeeded}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Racha */}
+            <div className="flex items-center gap-1 bg-orange-100 border-2 border-black px-2 py-0.5 shadow-neo-sm">
+              <Flame className="w-3.5 h-3.5 text-orange-600 fill-orange-500" />
+              <span className="text-xs font-black">{streakDays}d</span>
+            </div>
+
+            {/* Medallas */}
+            <button
+              onClick={onOpenBadges}
+              className="flex items-center gap-1 bg-neo-cyan hover:bg-[#33f3ff] border-2 border-black px-2 py-0.5 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5"
+              title="Ver Colección de Medallas"
+            >
+              <Trophy className="w-3.5 h-3.5 text-black" />
+              <span>{unlockedBadges.length}/12</span>
+            </button>
+          </div>
+        )}
+
+        {/* Acciones de la derecha: Esquema BD y Botón Perfil */}
+        <div className="flex items-center gap-2">
+          {currentView === 'campus' && (
+            <button
+              onClick={onOpenSchema}
+              className="flex items-center gap-1 bg-white hover:bg-stone-50 border-2 border-black px-2.5 py-1 text-xs font-bold shadow-neo-sm transition-transform active:translate-y-0.5"
+              title="Ver tablas y columnas de la BD activa"
+            >
+              <Database className="w-3.5 h-3.5 text-blue-600" />
+              <span className="hidden md:inline">Esquema BD</span>
+            </button>
+          )}
+
+          {/* Botón Perfil / Iniciar Sesión */}
+          <button
+            onClick={onOpenAuth}
+            className={`flex items-center gap-1.5 border-2 border-black px-2.5 sm:px-3 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5 ${
+              isGuest ? 'bg-neo-yellow hover:bg-[#ffea2e]' : 'bg-neo-green hover:bg-[#2fe06f]'
+            }`}
+          >
+            {isGuest ? (
+              <>
+                <Sparkles className="w-3.5 h-3.5 text-black" />
+                <span className="hidden sm:inline">Iniciar Sesión / Registro</span>
+                <span className="sm:hidden">Cuenta</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="w-3.5 h-3.5 text-black" />
+                <span className="truncate max-w-[110px]">{username}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+};

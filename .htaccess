@@ -1,0 +1,17 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Permitir llamadas directas a la API PHP en Laragon
+    RewriteRule ^api/(.*)$ api/$1 [L,QSA]
+
+    # Si se accede directamente a la raíz o a archivos de la app, servir desde dist/
+    RewriteCond %{REQUEST_URI} !^/dist/
+    RewriteCond %{REQUEST_URI} !^/api/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ dist/$1 [L]
+
+    # Redirigir la raíz a dist/index.html
+    RewriteRule ^$ dist/index.html [L]
+</IfModule>

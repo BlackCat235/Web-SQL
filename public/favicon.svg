@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Sombra Neo-Brutalista Sólida -->
+  <rect x="12" y="12" width="108" height="108" rx="20" fill="#000000" />
+  
+  <!-- Contenedor Principal Amarillo Eléctrico con Borde Grueso -->
+  <rect x="8" y="8" width="108" height="108" rx="20" fill="#FFE600" stroke="#000000" stroke-width="6" />
+
+  <!-- Base de Datos: Cilindro Superior -->
+  <path d="M30 38C30 32 45 28 62 28C79 28 94 32 94 38C94 44 79 48 62 48C45 48 30 44 30 38Z" fill="#00F0FF" stroke="#000000" stroke-width="5" />
+  
+  <!-- Base de Datos: Cilindro Medio -->
+  <path d="M30 38V54C30 60 45 64 62 64C79 64 94 60 94 54V38" fill="#A3E635" stroke="#000000" stroke-width="5" />
+  
+  <!-- Base de Datos: Cilindro Inferior -->
+  <path d="M30 54V70C30 76 45 80 62 80C79 80 94 76 94 70V54" fill="#FFFFFF" stroke="#000000" stroke-width="5" />
+
+  <!-- Relámpago de Energía Central (Corte Dinámico) -->
+  <path d="M68 24L44 64H62L54 98L82 52H64L76 24H68Z" fill="#000000" stroke="#FFE600" stroke-width="2" />
+
+  <!-- Badge SQL en la parte inferior -->
+  <rect x="36" y="88" width="56" height="20" rx="4" fill="#000000" />
+  <text x="64" y="102" font-family="monospace" font-size="12" font-weight="900" fill="#FFE600" text-anchor="middle" dominant-baseline="middle" letter-spacing="1">SQLAB</text>
+</svg>
