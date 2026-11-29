@@ -65,7 +65,7 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         storyContext: 'El gerente no necesita ver todos los detalles técnicos. Solo te pide una lista limpia con el título del libro y su precio de venta.',
         objective: 'Obtén únicamente las columnas "titulo" y "precio" de la tabla "libros".',
         canonicalQuery: 'SELECT titulo, precio FROM libros;',
-        initialQuery: 'SELECT titulo, precio FROM libros;\n',
+        initialQuery: '-- Escribe tu consulta SQL aquí:\n',
         hints: [
           'En lugar de *, separa por comas los nombres exactos de las columnas.',
           'Ejemplo: SELECT columna1, columna2 FROM tabla;'
@@ -80,7 +80,7 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         storyContext: 'Hay clientes molestos porque buscan libros que no están disponibles. Necesitas identificar con urgencia los títulos que tienen un stock exactamente igual a 0.',
         objective: 'Obtén el "titulo" y el "genero" de todos los libros cuyo "stock" sea igual a 0.',
         canonicalQuery: 'SELECT titulo, genero FROM libros WHERE stock = 0;',
-        initialQuery: 'SELECT titulo, genero FROM libros WHERE stock = 0;\n',
+        initialQuery: '-- Escribe tu consulta SQL aquí:\n',
         hints: [
           'Añade la cláusula WHERE al final para condicionar las filas.',
           'Usa el operador de igualdad: WHERE stock = 0'
@@ -168,7 +168,7 @@ INSERT INTO canciones (id, titulo, artista_id, duracion_segundos, reproducciones
         storyContext: 'El nuevo inversionista quiere saber exactamente cuántas pistas hay cargadas en el catálogo de la plataforma.',
         objective: 'Calcula el número total de canciones en la tabla "canciones" dándole el alias "total_canciones".',
         canonicalQuery: 'SELECT COUNT(*) AS total_canciones FROM canciones;',
-        initialQuery: 'SELECT COUNT(*) AS total_canciones FROM canciones;\n',
+        initialQuery: '-- Escribe tu consulta SQL aquí:\n',
         hints: [
           'Usa COUNT(*) para contar todas las filas.',
           'Recuerda renombrar la columna calculada con AS total_canciones'
@@ -267,7 +267,7 @@ INSERT INTO pedidos (id, cliente_id, monto, fecha) VALUES
         storyContext: 'El departamento de logística necesita emitir las facturas. Necesitamos una lista con el nombre del cliente y el monto de cada pedido que haya realizado.',
         objective: 'Selecciona "c.nombre" y "p.monto" uniendo la tabla "clientes c" con "pedidos p" usando INNER JOIN.',
         canonicalQuery: 'SELECT c.nombre, p.monto FROM clientes c INNER JOIN pedidos p ON c.id = p.cliente_id;',
-        initialQuery: 'SELECT c.nombre, p.monto\nFROM clientes c\nINNER JOIN pedidos p ON c.id = p.cliente_id;\n',
+        initialQuery: '-- Escribe tu consulta SQL aquí:\n',
         hints: [
           'Usa alias cortos como "clientes c" y "pedidos p" para que tu código sea más limpio.',
           'La condición de unión es: ON c.id = p.cliente_id'
