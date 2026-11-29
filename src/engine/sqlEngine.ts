@@ -213,11 +213,27 @@ class SqlEngine {
     const missingColumns = expCols.filter(col => !userCols.includes(col));
     const extraColumns = userCols.filter(col => !expCols.includes(col));
 
+    // Diagnóstico inteligente: ¿El usuario usó 'AND' para separar columnas en SELECT?
+    const hasAndInColumns = userCols.some(c => c.includes(' and ')) || /\bselect\b[\s\S]*?\band\b[\s\S]*?\bfrom\b/i.test(userSql);
+    if (hasAndInColumns && missingColumns.length > 0) {
+      return {
+        success: false,
+        message: `Error de sintaxis: las columnas en SELECT no se separan con 'AND'.`,
+        hint: `En SQL, las columnas que deseas mostrar se separan ÚNICAMENTE con comas (,). Ejemplo: SELECT titulo, precio, stock FROM libros. La palabra 'AND' solo se utiliza en la cláusula WHERE para combinar filtros.`,
+        diffDetails: { missingColumns, extraColumns }
+      };
+    }
+
     if (missingColumns.length > 0) {
+      const requiresAlias = options?.requiredKeywords?.some(k => k.toUpperCase() === 'AS');
+      const hintText = requiresAlias
+        ? `Se esperaba encontrar las columnas: ${missingColumns.join(', ')}. Verifica haber renombrado tus columnas calculadas usando 'AS'.`
+        : `Se esperaba encontrar las columnas: ${missingColumns.join(', ')}. Asegúrate de escribir los nombres exactos separados por comas (,).`;
+
       return {
         success: false,
         message: `Faltan columnas requeridas en el resultado.`,
-        hint: `Se esperaba encontrar las columnas: ${missingColumns.join(', ')}. Verifica tus alias con 'AS'.`,
+        hint: hintText,
         diffDetails: { missingColumns, extraColumns }
       };
     }

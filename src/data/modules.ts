@@ -115,18 +115,18 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         subtitle: 'Combinando condiciones con AND',
         theory: {
           concept: 'Operador Lógico AND: Requisitos simultáneos',
-          explanation: 'En muchas investigaciones necesitas que se cumplan dos o más reglas al mismo tiempo. El operador AND exige que la fila cumpla la condición izquierda Y la condición derecha simultáneamente. Si cualquiera de las dos no se cumple, la fila queda descartada.',
-          syntax: 'SELECT columnas FROM tabla WHERE condicion1 AND condicion2;',
-          inPlainSpanish: 'Filtra los libros que cuesten menos de 20 Y que además tengan stock mayor a 0.',
-          detectiveTip: 'Puedes combinar comparadores numéricos como < (menor), > (mayor), <= (menor o igual), >= (mayor o igual) y <> (diferente).'
+          explanation: 'En muchas investigaciones necesitas que se cumplan dos o más reglas al mismo tiempo. El operador AND exige que la fila cumpla la condición izquierda Y la condición derecha simultáneamente. Recuerda: las columnas en el SELECT se separan SIEMPRE por comas (titulo, precio, stock). La palabra AND se reserva exclusivamente para la cláusula WHERE.',
+          syntax: 'SELECT columna1, columna2, columna3 FROM tabla WHERE condicion1 AND condicion2;',
+          inPlainSpanish: 'De la tabla libros, tráeme las columnas titulo, precio y stock (separadas con comas), pero únicamente de las filas donde el precio sea menor a 20 Y el stock sea mayor a 0.',
+          detectiveTip: '¡Trampa común de principiante! En español decimos "quiero precio Y stock", pero en SQL las columnas en el SELECT NUNCA se separan con AND, sino exclusivamente con comas (,). Ejemplo: SELECT titulo, precio, stock. La palabra AND solo se usa dentro del WHERE para unir condiciones.'
         },
         storyContext: 'La librería lanzará una promoción de libros accesibles. Debes listar los títulos que cuesten menos de 20.00 y que además tengan al menos 1 unidad en stock (stock > 0).',
         objective: 'Selecciona "titulo", "precio" y "stock" de los libros con precio < 20.00 y stock > 0.',
         canonicalQuery: 'SELECT titulo, precio, stock FROM libros WHERE precio < 20.00 AND stock > 0;',
         initialQuery: '-- Escribe tu consulta SQL aquí:\n',
         hints: [
-          'Usa el operador lógico AND para enlazar ambas condiciones.',
-          'Estructura: WHERE precio < 20.00 AND stock > 0'
+          'En el SELECT, separa las 3 columnas con comas: SELECT titulo, precio, stock FROM libros',
+          'En el WHERE, une ambas condiciones con AND: WHERE precio < 20.00 AND stock > 0'
         ],
         requiredKeywords: ['WHERE', 'AND'],
         xpReward: 80
