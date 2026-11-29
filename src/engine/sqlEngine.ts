@@ -11,11 +11,15 @@ const initSqlJs = typeof initSqlJsModule === 'function'
 function translateSqliteError(errStr: string): string {
   if (errStr.includes('no such table:')) {
     const table = errStr.split('no such table:')[1]?.trim();
-    return `La tabla '${table}' no existe en la base de datos actual. Revisa el visor de esquema.`;
+    return `La tabla '${table}' no existe en la base de datos actual. Revisa el botón 'Esquema BD' para ver las tablas disponibles.`;
   }
   if (errStr.includes('no such column:')) {
     const col = errStr.split('no such column:')[1]?.trim();
-    return `La columna '${col}' no existe o está mal escrita.`;
+    const commonTables = ['artistas', 'canciones', 'libros', 'autores', 'clientes', 'pedidos'];
+    if (commonTables.includes(col.toLowerCase())) {
+      return `La columna '${col}' no existe porque '${col}' es el nombre de una tabla, no de una columna. En SELECT y GROUP BY debes indicar columnas (como 'artista_id'). Revisa el 'Esquema BD' arriba.`;
+    }
+    return `La columna '${col}' no existe o está mal escrita. Revisa el visor de 'Esquema BD' para ver los nombres exactos de los campos.`;
   }
   if (errStr.includes('syntax error')) {
     return `Error de sintaxis SQL en tu consulta: revisa comas, paréntesis o palabras reservadas. Detalle: ${errStr}`;
