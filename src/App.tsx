@@ -13,6 +13,7 @@ import { SchemaViewerModal } from './components/SchemaViewerModal';
 import { BadgeCollectionModal } from './components/BadgeCollectionModal';
 import { AuthModal } from './components/AuthModal';
 import { CaseCompletedModal } from './components/CaseCompletedModal';
+import { SmartHelpModal } from './components/SmartHelpModal';
 
 import { LESSON_MODULES } from './data/modules';
 import { sqlEngine } from './engine/sqlEngine';
@@ -57,6 +58,11 @@ export const App: React.FC = () => {
   const [isBadgesModalOpen, setIsBadgesModalOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isCaseCompletedModalOpen, setIsCaseCompletedModalOpen] = useState<boolean>(false);
+  const [isSmartHelpModalOpen, setIsSmartHelpModalOpen] = useState<boolean>(false);
+
+  // Contador de intentos fallidos en el reto actual y revelación forzada de sintaxis
+  const [failedAttempts, setFailedAttempts] = useState<number>(0);
+  const [forceRevealSyntax, setForceRevealSyntax] = useState<boolean>(false);
 
   // Inicializar el esquema cuando cambia el módulo
   const setupModuleSchema = useCallback(async (schemaSql: string) => {
@@ -86,6 +92,9 @@ export const App: React.FC = () => {
     setQueryError(null);
     setValidation(null);
     setUsedHintsInCurrentChallenge(false);
+    setFailedAttempts(0);
+    setForceRevealSyntax(false);
+    setIsSmartHelpModalOpen(false);
   }, [currentChallenge.id, currentChallenge.initialQuery, userQueries]);
 
   // Scroll al tope al cambiar de vista
@@ -122,6 +131,8 @@ export const App: React.FC = () => {
       setValidation(valResult);
 
       if (valResult.success) {
+        setFailedAttempts(0);
+
         // Disparar confeti
         confetti({
           particleCount: 80,
@@ -139,6 +150,15 @@ export const App: React.FC = () => {
             setIsCaseCompletedModalOpen(true);
           }, 700);
         }
+      } else {
+        // Incrementar intentos fallidos y ofrecer ayuda al 2do intento
+        const nextFailures = failedAttempts + 1;
+        setFailedAttempts(nextFailures);
+        if (nextFailures === 2 || nextFailures === 4) {
+          setTimeout(() => {
+            setIsSmartHelpModalOpen(true);
+          }, 500);
+        }
       }
 
       // En móvil, si ejecutó la consulta, cambiar automáticamente a la pestaña de resultados para verla
@@ -147,6 +167,13 @@ export const App: React.FC = () => {
       }
     } catch (err: any) {
       setQueryError(err.message || 'Error al ejecutar la consulta.');
+      const nextFailures = failedAttempts + 1;
+      setFailedAttempts(nextFailures);
+      if (nextFailures === 2 || nextFailures === 4) {
+        setTimeout(() => {
+          setIsSmartHelpModalOpen(true);
+        }, 500);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -262,6 +289,7 @@ export const App: React.FC = () => {
                 }}
                 onHintRevealed={() => setUsedHintsInCurrentChallenge(true)}
                 onRequireAuth={() => setIsAuthModalOpen(true)}
+                forceRevealSyntax={forceRevealSyntax}
               />
             </section>
 
@@ -350,6 +378,18 @@ export const App: React.FC = () => {
           }
         }}
         onRequireAuth={() => setIsAuthModalOpen(true)}
+      />
+
+      <SmartHelpModal
+        isOpen={isSmartHelpModalOpen}
+        onClose={() => setIsSmartHelpModalOpen(false)}
+        challenge={currentChallenge}
+        onAcceptHelp={() => {
+          setForceRevealSyntax(true);
+          if (mobileTab !== 'case' && window.innerWidth < 1024) {
+            setMobileTab('case');
+          }
+        }}
       />
     </div>
   );

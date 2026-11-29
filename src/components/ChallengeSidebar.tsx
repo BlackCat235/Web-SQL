@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { LessonChallenge, LessonModule } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
-import { Target, Compass, Lightbulb, Check, Layers, BookOpen, Sparkles, HelpCircle } from 'lucide-react';
+import { Target, Compass, Lightbulb, Check, Layers, BookOpen, HelpCircle, Code } from 'lucide-react';
 
 interface ChallengeSidebarProps {
   module: LessonModule;
@@ -10,6 +10,7 @@ interface ChallengeSidebarProps {
   onSelectModule: (modId: string) => void;
   onHintRevealed: () => void;
   onRequireAuth: () => void;
+  forceRevealSyntax?: boolean;
 }
 
 export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
@@ -18,12 +19,26 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
   allModules,
   onSelectModule,
   onHintRevealed,
-  onRequireAuth
+  onRequireAuth,
+  forceRevealSyntax = false
 }) => {
   const { completedChallenges, isGuest } = useGameStore();
   const [revealedHints, setRevealedHints] = useState<number[]>([]);
   const [showFullTheory, setShowFullTheory] = useState<boolean>(true);
+  const [showSyntax, setShowSyntax] = useState<boolean>(false);
   const isCompleted = !!completedChallenges[challenge.id];
+
+  // Resetear estados al cambiar de reto
+  useEffect(() => {
+    setShowSyntax(false);
+  }, [challenge.id]);
+
+  // Si se solicita forzar revelar la sintaxis desde el asistente
+  useEffect(() => {
+    if (forceRevealSyntax) {
+      setShowSyntax(true);
+    }
+  }, [forceRevealSyntax]);
 
   const handleRevealHint = (index: number) => {
     if (!revealedHints.includes(index)) {
@@ -123,15 +138,31 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
                   {challenge.theory.explanation}
                 </p>
 
-                {/* Diagrama de sintaxis */}
-                <div className="bg-stone-900 border border-black p-2 text-stone-200 font-mono text-[11px] space-y-1">
-                  <div className="text-[10px] font-sans font-bold text-neo-yellow uppercase tracking-wider flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" />
-                    <span>Estructura de la sentencia:</span>
+                {/* Diagrama de sintaxis (Protegida/Oculta por defecto para obligar al usuario a pensar) */}
+                <div className="border border-black bg-stone-100 p-2 shadow-neo-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase text-stone-700 flex items-center gap-1">
+                      <Code className="w-3 h-3 text-black" />
+                      Estructura de la sentencia:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowSyntax(!showSyntax)}
+                      className="text-[10px] font-black uppercase text-black bg-white hover:bg-stone-50 border border-black px-1.5 py-0.5 shadow-neo-sm transition-transform active:translate-y-0.5"
+                    >
+                      {showSyntax ? 'Ocultar' : '👁️ Ver Estructura'}
+                    </button>
                   </div>
-                  <code className="text-neo-yellow font-black block">
-                    {challenge.theory.syntax}
-                  </code>
+
+                  {showSyntax ? (
+                    <div className="mt-2 bg-stone-900 border border-black p-2 font-mono text-[11px] text-neo-yellow animate-in fade-in duration-150">
+                      <code>{challenge.theory.syntax}</code>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] text-stone-500 italic mt-1 leading-tight">
+                      Oculta por defecto para que pienses la lógica. Haz clic en "Ver Estructura" si necesitas consultar el orden de los comandos.
+                    </p>
+                  )}
                 </div>
 
                 {/* Traducción al lenguaje humano cotidiano */}

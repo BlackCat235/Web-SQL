@@ -72,7 +72,7 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         theory: {
           concept: 'Selección de columnas específicas',
           explanation: 'En sistemas con millones de datos, pedir todas las columnas con "*" desperdicia memoria y satura la pantalla. Para extraer solo los datos pertinentes, reemplazas el asterisco por los nombres exactos de las columnas que requieres, separadas por una coma (,).',
-          syntax: 'SELECT columna1, columna2 FROM nombre_tabla;',
+          syntax: 'SELECT campo1, campo2 FROM nombre_tabla;',
           inPlainSpanish: 'Tráeme únicamente el título y el precio de cada libro, ignorando el resto de campos.',
           detectiveTip: 'No coloques una coma después de la última columna antes del FROM. El orden en el que escribas las columnas determinará el orden en que aparecerán en la tabla de resultados.'
         },
@@ -94,7 +94,7 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         theory: {
           concept: 'La Cláusula WHERE: El colador de filas',
           explanation: 'Por defecto, SELECT trae todas las filas de la tabla. Para aislar únicamente los registros que cumplen una condición particular, usamos WHERE. Actúa como un colador: examina cada fila y solo devuelve aquellas donde la condición sea verdadera (por ejemplo: stock = 0, o precio > 50).',
-          syntax: 'SELECT columna1, columna2 FROM tabla WHERE condicion;',
+          syntax: 'SELECT campo1, campo2 FROM nombre_tabla WHERE condicion_de_filtro;',
           inPlainSpanish: 'Selecciona el título y género de la tabla libros, pero ÚNICAMENTE de aquellos libros cuyo stock sea igual a 0.',
           detectiveTip: 'En SQL, la comparación de igualdad se escribe con un solo signo igual (=), a diferencia de lenguajes como JavaScript o Python que emplean (==).'
         },
@@ -116,7 +116,7 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         theory: {
           concept: 'Operador Lógico AND: Requisitos simultáneos',
           explanation: 'En muchas investigaciones necesitas que se cumplan dos o más reglas al mismo tiempo. El operador AND exige que la fila cumpla la condición izquierda Y la condición derecha simultáneamente. Recuerda: las columnas en el SELECT se separan SIEMPRE por comas (titulo, precio, stock). La palabra AND se reserva exclusivamente para la cláusula WHERE.',
-          syntax: 'SELECT columna1, columna2, columna3 FROM tabla WHERE condicion1 AND condicion2;',
+          syntax: 'SELECT campo1, campo2, campo3 FROM nombre_tabla WHERE condicion_A AND condicion_B;',
           inPlainSpanish: 'De la tabla libros, tráeme las columnas titulo, precio y stock (separadas con comas), pero únicamente de las filas donde el precio sea menor a 20 Y el stock sea mayor a 0.',
           detectiveTip: '¡Trampa común de principiante! En español decimos "quiero precio Y stock", pero en SQL las columnas en el SELECT NUNCA se separan con AND, sino exclusivamente con comas (,). Ejemplo: SELECT titulo, precio, stock. La palabra AND solo se usa dentro del WHERE para unir condiciones.'
         },
@@ -138,7 +138,7 @@ INSERT INTO libros (id, titulo, autor_id, genero, precio, stock) VALUES
         theory: {
           concept: 'Cláusula ORDER BY: Ordenamiento de datos',
           explanation: 'Las bases de datos relacionales no garantizan ningún orden físico al almacenar filas. Para ordenar el resultado devuelto, añadimos ORDER BY al final. Puedes ordenar de forma ascendente (menor a mayor: ASC) o descendente (mayor a menor: DESC).',
-          syntax: 'SELECT columnas FROM tabla ORDER BY columna [ASC | DESC];',
+          syntax: 'SELECT campo1, campo2 FROM nombre_tabla ORDER BY campo_criterio [ASC | DESC];',
           inPlainSpanish: 'Devuélveme los títulos y precios ordenados desde el más caro hasta el más barato.',
           detectiveTip: 'Si no escribes nada, SQL asume ASC (ascendente) por defecto. Para poner los valores más altos arriba, escribe explícitamente DESC.'
         },
@@ -203,7 +203,7 @@ INSERT INTO canciones (id, titulo, artista_id, duracion_segundos, reproducciones
         theory: {
           concept: 'Funciones de Agregación: COUNT() y Alias (AS)',
           explanation: 'Una función de agregación procesa múltiples filas y resume el resultado en un único valor matemático. COUNT(*) cuenta la cantidad total de filas que coinciden con la consulta. Para evitar que la columna se llame feamente "COUNT(*)", usamos la palabra clave AS para asignarle un alias legible.',
-          syntax: 'SELECT COUNT(*) AS nombre_alias FROM tabla;',
+          syntax: 'SELECT COUNT(*) AS nombre_del_alias FROM nombre_tabla;',
           inPlainSpanish: 'Cuenta cuántas canciones existen en total y renombra esa columna resultante como total_canciones.',
           detectiveTip: 'El alias creado con AS solo renombra la columna para la vista o reporte; no modifica la estructura de la tabla en el disco.'
         },
@@ -225,7 +225,7 @@ INSERT INTO canciones (id, titulo, artista_id, duracion_segundos, reproducciones
         theory: {
           concept: 'Función SUM(): Sumatoria matemática',
           explanation: 'A diferencia de COUNT (que cuenta cuántas filas hay), SUM(columna) suma los valores numéricos contenidos dentro de esa columna a lo largo de todas las filas. Es ideal para calcular totales financieros, puntos acumulados o contadores de reproducciones.',
-          syntax: 'SELECT SUM(columna_numerica) AS alias FROM tabla;',
+          syntax: 'SELECT SUM(columna_numerica) AS nombre_del_alias FROM nombre_tabla;',
           inPlainSpanish: 'Suma todos los números de la columna reproducciones y entrégame el gran acumulado total.',
           detectiveTip: 'Si alguna fila contiene un valor nulo (NULL), la función SUM lo ignora de forma segura sin provocar errores.'
         },
@@ -247,7 +247,7 @@ INSERT INTO canciones (id, titulo, artista_id, duracion_segundos, reproducciones
         theory: {
           concept: 'Cláusula GROUP BY: Consolidación por categorías',
           explanation: 'Hasta ahora las funciones como COUNT() calculaban el total global de toda la tabla. Pero ¿qué pasa si queremos el total individual por cada categoría (ej. cuántas canciones tiene cada artista)? GROUP BY agrupa las filas que comparten el mismo valor y calcula la agregación por separado para cada grupo.',
-          syntax: 'SELECT columna_grupo, COUNT(*) AS total FROM tabla GROUP BY columna_grupo;',
+          syntax: 'SELECT columna_agrupadora, COUNT(*) AS alias_total FROM nombre_tabla GROUP BY columna_agrupadora;',
           inPlainSpanish: 'Agrupa las pistas por artista_id y calcula cuántas canciones le pertenecen a cada artista.',
           detectiveTip: 'Regla de oro: Cualquier columna que coloques en el SELECT que no esté dentro de una función de agregación (como COUNT o SUM) DEBE estar listada en el GROUP BY.'
         },
@@ -269,7 +269,7 @@ INSERT INTO canciones (id, titulo, artista_id, duracion_segundos, reproducciones
         theory: {
           concept: 'Cláusula HAVING: Filtro de agregaciones',
           explanation: '¿Por qué no podemos usar WHERE para filtrar un COUNT(*)? Porque WHERE filtra filas individuales ANTES de que se agrupen. Para filtrar grupos calculados DESPUÉS de hacer el GROUP BY (ej. solo artistas que tengan más de 2 temas), SQL creó la cláusula HAVING.',
-          syntax: 'SELECT categoria, COUNT(*) FROM tabla GROUP BY categoria HAVING COUNT(*) > 2;',
+          syntax: 'SELECT columna_agrupada, COUNT(*) FROM nombre_tabla GROUP BY columna_agrupada HAVING COUNT(*) > valor_minimo;',
           inPlainSpanish: 'Agrupa por artista, cuenta sus pistas y consérvame ÚNICAMENTE los artistas cuyo conteo supere los 2 temas.',
           detectiveTip: 'Mnemotecnia esencial: WHERE filtra filas individuales antes de agrupar. HAVING filtra grupos ya consolidados después de agrupar.'
         },
@@ -330,7 +330,7 @@ INSERT INTO pedidos (id, cliente_id, monto, fecha) VALUES
         theory: {
           concept: 'INNER JOIN: El puente entre dos tablas',
           explanation: 'En las bases de datos relacionales, la información se divide en múltiples tablas para evitar duplicar datos (los datos del cliente están en "clientes", y sus compras en "pedidos"). INNER JOIN cruza ambas tablas buscando la coincidencia exacta donde la clave primaria coincide con la clave foránea mediante la palabra clave ON.',
-          syntax: 'SELECT c.nombre, p.monto FROM clientes c INNER JOIN pedidos p ON c.id = p.cliente_id;',
+          syntax: 'SELECT t1.campo_a, t2.campo_b FROM tabla_1 t1 INNER JOIN tabla_2 t2 ON t1.id = t2.tabla_1_id;',
           inPlainSpanish: 'Empareja a cada cliente con sus pedidos haciendo coincidir c.id con p.cliente_id, y muéstrame el nombre junto al monto gastado.',
           detectiveTip: 'INNER JOIN es exclusivo: solo devuelve filas que tengan coincidencia en AMBAS tablas. Si un cliente no tiene compras, queda fuera del resultado.'
         },
@@ -352,7 +352,7 @@ INSERT INTO pedidos (id, cliente_id, monto, fecha) VALUES
         theory: {
           concept: 'LEFT JOIN e IS NULL: Descubrir ausencias',
           explanation: 'A diferencia de INNER JOIN, LEFT JOIN garantiza que TODOS los registros de la tabla izquierda (clientes) aparezcan, incluso si NO tienen pedidos en la tabla derecha. Cuando no hay pedidos, sus columnas se rellenan con NULL. Filtrando con WHERE p.id IS NULL descubres exactamente qué clientes nunca han comprado.',
-          syntax: 'SELECT c.nombre, c.ciudad FROM clientes c LEFT JOIN pedidos p ON c.id = p.cliente_id WHERE p.id IS NULL;',
+          syntax: 'SELECT t1.campo_a, t1.campo_b FROM tabla_1 t1 LEFT JOIN tabla_2 t2 ON t1.id = t2.tabla_1_id WHERE t2.id IS NULL;',
           inPlainSpanish: 'Trae a todos los clientes e intenta emparejar sus pedidos. Luego quédate únicamente con los que tengan el pedido vacío (NULL).',
           detectiveTip: 'En SQL nunca se escribe "= NULL". Para validar si un dato está ausente o vacío, la única sintaxis válida es IS NULL (o IS NOT NULL).'
         },
