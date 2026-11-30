@@ -32,8 +32,16 @@ export const App: React.FC = () => {
     checkStreak
   } = useGameStore();
 
-  // Control de Vistas: 'inicio' (Página pública) | 'campus' (IDE de casos) | 'politicas' | 'terminos'
-  const [currentView, setCurrentView] = useState<'inicio' | 'campus' | 'politicas' | 'terminos'>('inicio');
+  // Control de Vistas persistente (F5 no te devuelve a inicio si estabas en campus)
+  const [currentView, setCurrentView] = useState<'inicio' | 'campus' | 'politicas' | 'terminos'>(() => {
+    try {
+      const saved = localStorage.getItem('sqlab_active_view');
+      if (saved === 'campus' || saved === 'inicio' || saved === 'politicas' || saved === 'terminos') {
+        return saved;
+      }
+    } catch {}
+    return 'inicio';
+  });
 
   // Módulo y Reto actuales
   const currentModule = LESSON_MODULES.find(m => m.id === currentModuleId) || LESSON_MODULES[0];
@@ -97,9 +105,12 @@ export const App: React.FC = () => {
     setIsSmartHelpModalOpen(false);
   }, [currentChallenge.id, currentChallenge.initialQuery, userQueries]);
 
-  // Scroll al tope al cambiar de vista
+  // Scroll al tope al cambiar de vista y persistencia en localStorage
   const handleNavigate = (view: 'inicio' | 'campus' | 'politicas' | 'terminos') => {
     setCurrentView(view);
+    try {
+      localStorage.setItem('sqlab_active_view', view);
+    } catch {}
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

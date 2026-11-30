@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { getUserRank, getNextRank } from '../data/badges';
-import { Flame, Trophy, Database, ShieldCheck, Home, Compass, Sparkles, UserPlus } from 'lucide-react';
+import { Flame, Trophy, Database, ShieldCheck, Home, Compass, Sparkles, UserPlus, LogOut } from 'lucide-react';
 import { APP_VERSION } from '../constants/version';
 
 interface HeaderProps {
@@ -19,7 +19,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSchema,
   onOpenAuth
 }) => {
-  const { xp, streakDays, username, isGuest, unlockedBadges } = useGameStore();
+  const { xp, streakDays, username, isGuest, unlockedBadges, logoutToGuest } = useGameStore();
 
   const currentRank = getUserRank(xp);
   const { nextRank, xpNeeded, progressPercent } = getNextRank(xp);
@@ -172,6 +172,18 @@ export const Header: React.FC<HeaderProps> = ({
               </>
             )}
           </button>
+
+          {/* Botón directo de Cerrar Sesión para usuario registrado */}
+          {!isGuest && (
+            <button
+              onClick={logoutToGuest}
+              className="flex items-center gap-1 bg-red-100 hover:bg-red-200 text-red-950 border-2 border-black px-2 sm:px-2.5 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5"
+              title="Cerrar sesión de detective"
+            >
+              <LogOut className="w-3.5 h-3.5 text-red-700" />
+              <span className="hidden sm:inline">Salir</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
