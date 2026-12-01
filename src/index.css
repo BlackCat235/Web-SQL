@@ -54,22 +54,45 @@
   }
 }
 
-/* Scrollbar personalizado estilo retro-craft */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Scrollbar personalizado estilo retro-craft con alto contraste (WCAG) + fallback WebKit */
+:root {
+  --scrollbar-thumb: #18181b;
+  --scrollbar-track: #f1f1ee;
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1ee;
-  border-left: 1px solid #000000;
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-::-webkit-scrollbar-thumb {
-  background: #FFE600;
-  border: 1px solid #000000;
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-left: 1px solid #000000;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 1px solid #000000;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #e6cf00;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #e6cf00;
+/* Ocultar el scroll de la vista de fondo mientras haya un modal abierto */
+html.modal-open,
+html.modal-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }

@@ -97,7 +97,7 @@ export const SqlIntroModal: React.FC<SqlIntroModalProps> = ({
         </div>
 
         {/* Contenido Dinámico */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-stone-800 leading-relaxed text-sm">
+        <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 text-stone-800 leading-relaxed text-sm">
           {/* TAB 1: QUÉ ES Y CÓMO FUNCIONA */}
           {activeTab === 'que-es' && (
             <div className="space-y-4 animate-in fade-in duration-100">

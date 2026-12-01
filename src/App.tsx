@@ -94,6 +94,40 @@ export const App: React.FC = () => {
   const [usedSolutionInCurrentChallenge, setUsedSolutionInCurrentChallenge] = useState<boolean>(false);
   const [toasts, setToasts] = useState<XpToastData[]>([]);
 
+  // Bloquear y ocultar el scroll de la vista de fondo cuando cualquier modal está abierto (sin salto horizontal)
+  const isAnyModalOpen =
+    isSchemaModalOpen ||
+    isBadgesModalOpen ||
+    isAuthModalOpen ||
+    isCaseCompletedModalOpen ||
+    isSmartHelpModalOpen ||
+    isIntroModalOpen ||
+    isSolutionModalOpen ||
+    isCaseModeModalOpen ||
+    isResetProgressModalOpen ||
+    isFinalExamModalOpen;
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    if (isAnyModalOpen) {
+      const scrollbarWidth = window.innerWidth - html.clientWidth;
+      html.classList.add('modal-open');
+      if (scrollbarWidth > 0) {
+        body.style.paddingRight = `${scrollbarWidth}px`;
+      }
+    } else {
+      html.classList.remove('modal-open');
+      body.style.paddingRight = '';
+    }
+
+    return () => {
+      html.classList.remove('modal-open');
+      body.style.paddingRight = '';
+    };
+  }, [isAnyModalOpen]);
+
   const addToast = (type: XpToastData['type'], message: string, amountText?: string) => {
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, type, message, amountText }]);

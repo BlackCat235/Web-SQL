@@ -324,7 +324,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Contenido según pestaña */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
           {activeTab === 'perfil' ? (
             <>
               {/* Tarjeta de Identificación */}

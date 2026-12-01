@@ -85,7 +85,7 @@ export const SchemaViewerModal: React.FC<SchemaViewerModalProps> = ({
         </div>
 
         {/* Lista de Tablas, Columnas y Registros Completos */}
-        <div className="p-4 overflow-y-auto space-y-5 bg-stone-50">
+        <div className="p-4 overflow-y-auto overscroll-contain space-y-5 bg-stone-50">
           {tables.length === 0 ? (
             <p className="text-sm font-bold text-stone-500 text-center py-6">
               No hay tablas cargadas actualmente.

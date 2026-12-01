@@ -109,7 +109,7 @@ export const CaseModeModal: React.FC<CaseModeModalProps> = ({
         </div>
 
         {/* Lista de Modos */}
-        <div className="p-4 overflow-y-auto space-y-3">
+        <div className="p-4 overflow-y-auto overscroll-contain space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {MODES.map((m) => {
               const isSelected = selectedMode === m.id;

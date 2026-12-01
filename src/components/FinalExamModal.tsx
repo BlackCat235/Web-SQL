@@ -281,7 +281,7 @@ export const FinalExamModal: React.FC<FinalExamModalProps> = ({ isOpen, onClose 
         </div>
 
         {/* Contenido según etapa */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 space-y-4">
           {/* ETAPA 1: INTRODUCCIÓN */}
           {currentStep === 'intro' && (
             <div className="space-y-4">
