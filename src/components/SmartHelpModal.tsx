@@ -7,13 +7,15 @@ interface SmartHelpModalProps {
   onClose: () => void;
   challenge: LessonChallenge;
   onAcceptHelp: () => void;
+  onOpenSolution?: () => void;
 }
 
 export const SmartHelpModal: React.FC<SmartHelpModalProps> = ({
   isOpen,
   onClose,
   challenge,
-  onAcceptHelp
+  onAcceptHelp,
+  onOpenSolution
 }) => {
   if (!isOpen) return null;
 
@@ -60,25 +62,42 @@ export const SmartHelpModal: React.FC<SmartHelpModalProps> = ({
         </div>
 
         {/* Acciones */}
-        <div className="bg-stone-100 border-t-2 border-black p-3 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <button
-            onClick={onClose}
-            className="w-full sm:w-auto text-xs font-bold text-stone-700 hover:text-black py-1.5 px-3 border border-stone-400 bg-white shadow-neo-sm"
-          >
-            No, quiero seguir intentando solo
-          </button>
+        <div className="bg-stone-100 border-t-2 border-black p-3 flex flex-col gap-2">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+            <button
+              onClick={onClose}
+              className="w-full sm:w-auto text-xs font-bold text-stone-700 hover:text-black py-1.5 px-3 border border-stone-400 bg-white shadow-neo-sm"
+            >
+              No, seguir intentando solo
+            </button>
 
-          <button
-            onClick={() => {
-              onAcceptHelp();
-              onClose();
-            }}
-            className="w-full sm:w-auto neo-btn-green text-xs font-black uppercase px-4 py-2 flex items-center justify-center gap-1.5 shadow-neo-sm"
-          >
-            <Code className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Sí, mostrar estructura</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
-          </button>
+            <button
+              onClick={() => {
+                onAcceptHelp();
+                onClose();
+              }}
+              className="w-full sm:w-auto neo-btn-green text-xs font-black uppercase px-4 py-2 flex items-center justify-center gap-1.5 shadow-neo-sm"
+            >
+              <Code className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Sí, mostrar estructura</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
+            </button>
+          </div>
+
+          {onOpenSolution && (
+            <div className="pt-2 border-t border-stone-300 text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenSolution();
+                }}
+                className="text-xs font-bold text-red-600 hover:text-red-800 underline transition-colors"
+              >
+                ⚠️ Rendirme y ver la respuesta exacta (-70% XP de penalización)
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -7,15 +7,24 @@ interface ZeigarnikBannerProps {
   currentModule: LessonModule;
   onSelectChallenge: (challengeId: string) => void;
   onOpenNextCase?: () => void;
+  onToggleSidebar?: () => void;
+  isSidebarCollapsed?: boolean;
 }
 
-export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({ currentModule, onSelectChallenge, onOpenNextCase }) => {
-  const { completedChallenges, currentChallengeId } = useGameStore();
+export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({
+  currentModule,
+  onSelectChallenge,
+  onOpenNextCase,
+  onToggleSidebar,
+  isSidebarCollapsed = false
+}) => {
+  const { completedChallenges, currentChallengeId, caseModes, activeMode } = useGameStore();
 
   const totalChallenges = currentModule.challenges.length;
   const completedCount = currentModule.challenges.filter(c => !!completedChallenges[c.id]).length;
   const isCaseClosed = completedCount === totalChallenges;
   const pendingCount = totalChallenges - completedCount;
+  const savedMode = caseModes[currentModule.id] || activeMode;
 
   return (
     <div className="bg-neo-yellow border-b-4 border-black px-4 py-2.5 shadow-neo-sm">
@@ -35,15 +44,30 @@ export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({ currentModule,
               ¡Faltan {pendingCount} {pendingCount === 1 ? 'pista' : 'pistas'} para cerrar el caso!
             </span>
           ) : (
-            onOpenNextCase && (
-              <button
-                onClick={onOpenNextCase}
-                className="inline-flex items-center gap-1 text-xs font-black bg-neo-green hover:bg-[#34e275] text-black border-2 border-black px-2.5 py-0.5 shadow-neo-sm active:translate-y-0.5 animate-pulse"
-              >
-                <span>Siguiente Caso</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
-              </button>
-            )
+            <div className="flex items-center gap-1.5">
+              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-black uppercase bg-black text-neo-yellow border border-black px-2 py-0.5">
+                🏆 Modo {savedMode.toUpperCase()}
+              </span>
+              {onOpenNextCase && (
+                <button
+                  onClick={onOpenNextCase}
+                  className="inline-flex items-center gap-1 text-xs font-black bg-neo-green hover:bg-[#34e275] text-black border-2 border-black px-2.5 py-0.5 shadow-neo-sm active:translate-y-0.5 animate-pulse"
+                >
+                  <span>Siguiente Caso</span>
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {onToggleSidebar && (
+            <button
+              onClick={onToggleSidebar}
+              className="hidden lg:inline-flex items-center gap-1 text-[11px] font-black bg-white hover:bg-stone-100 text-black border border-black px-2 py-0.5 shadow-neo-sm ml-1"
+              title={isSidebarCollapsed ? "Mostrar columna del caso" : "Ocultar columna para ampliar editor"}
+            >
+              <span>{isSidebarCollapsed ? '▶ Ver Caso' : '◀ Ocultar Caso'}</span>
+            </button>
           )}
         </div>
 

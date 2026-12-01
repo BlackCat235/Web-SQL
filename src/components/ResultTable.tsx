@@ -1,6 +1,7 @@
 import React from 'react';
 import type { QueryResult, ValidationResult } from '../types/sql';
-import { CheckCircle2, AlertTriangle, Clock, Table as TableIcon, ArrowRight, Lightbulb } from 'lucide-react';
+import { useGameStore } from '../store/useGameStore';
+import { CheckCircle2, AlertTriangle, Clock, Table as TableIcon, ArrowRight, Lightbulb, Zap } from 'lucide-react';
 
 interface ResultTableProps {
   result: QueryResult | null;
@@ -17,6 +18,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
   onNextChallenge,
   hasNextChallenge
 }) => {
+  const { activeMode } = useGameStore();
   return (
     <div className="neo-box flex flex-col h-full bg-white border-4 border-black overflow-hidden">
       {/* Barra superior de métricas de la consulta */}
@@ -30,6 +32,16 @@ export const ResultTable: React.FC<ResultTableProps> = ({
 
         {result && (
           <div className="flex items-center gap-2 text-xs font-mono font-bold">
+            {activeMode === 'extremo' && (
+              <span className={`flex items-center gap-1 border-2 px-2 py-0.5 ${
+                result.executionTimeMs <= 15
+                  ? 'bg-red-100 border-red-600 text-red-950 font-black'
+                  : 'bg-amber-100 border-amber-600 text-amber-950'
+              }`}>
+                <Zap className="w-3 h-3 text-red-600" />
+                <span>Extremo: {result.executionTimeMs} ms {result.executionTimeMs <= 15 ? '✓ Óptimo' : '⚠️ Lento'}</span>
+              </span>
+            )}
             <span className="flex items-center gap-1 bg-white border border-black px-2 py-0.5">
               <Clock className="w-3 h-3 text-stone-500" />
               {result.executionTimeMs} ms

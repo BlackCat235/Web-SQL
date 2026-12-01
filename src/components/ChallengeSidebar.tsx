@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { LessonChallenge, LessonModule } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
-import { Target, Compass, Lightbulb, Check, Layers, BookOpen, HelpCircle, Code } from 'lucide-react';
+import { Target, Compass, Lightbulb, Check, Layers, BookOpen, HelpCircle, Code, EyeOff, Lock } from 'lucide-react';
 
 interface ChallengeSidebarProps {
   module: LessonModule;
@@ -11,6 +11,7 @@ interface ChallengeSidebarProps {
   onHintRevealed: () => void;
   onRequireAuth: () => void;
   forceRevealSyntax?: boolean;
+  onOpenSolutionModal?: () => void;
 }
 
 export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
@@ -20,13 +21,15 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
   onSelectModule,
   onHintRevealed,
   onRequireAuth,
-  forceRevealSyntax = false
+  forceRevealSyntax = false,
+  onOpenSolutionModal
 }) => {
-  const { completedChallenges, isGuest } = useGameStore();
+  const { completedChallenges, isGuest, activeMode } = useGameStore();
   const [revealedHints, setRevealedHints] = useState<number[]>([]);
   const [showFullTheory, setShowFullTheory] = useState<boolean>(true);
   const [showSyntax, setShowSyntax] = useState<boolean>(false);
   const isCompleted = !!completedChallenges[challenge.id];
+  const isSolitaryMode = activeMode === 'solitario';
 
   // Resetear estados al cambiar de reto
   useEffect(() => {
@@ -145,16 +148,27 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
                       <Code className="w-3 h-3 text-black" />
                       Estructura de la sentencia:
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowSyntax(!showSyntax)}
-                      className="text-[10px] font-black uppercase text-black bg-white hover:bg-stone-50 border border-black px-1.5 py-0.5 shadow-neo-sm transition-transform active:translate-y-0.5"
-                    >
-                      {showSyntax ? 'Ocultar' : '👁️ Ver Estructura'}
-                    </button>
+                    {isSolitaryMode ? (
+                      <span className="text-[10px] font-black uppercase text-purple-900 bg-purple-200 border border-purple-400 px-1.5 py-0.5 flex items-center gap-1">
+                        <Lock className="w-2.5 h-2.5" />
+                        Bloqueada en Solitario
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowSyntax(!showSyntax)}
+                        className="text-[10px] font-black uppercase text-black bg-white hover:bg-stone-50 border border-black px-1.5 py-0.5 shadow-neo-sm transition-transform active:translate-y-0.5"
+                      >
+                        {showSyntax ? 'Ocultar' : '👁️ Ver Estructura'}
+                      </button>
+                    )}
                   </div>
 
-                  {showSyntax ? (
+                  {isSolitaryMode ? (
+                    <p className="text-[10px] text-purple-900 font-semibold mt-1 italic">
+                      🛡️ En Modo Solitario no se muestra la estructura sintáctica para maximizar tu deducción.
+                    </p>
+                  ) : showSyntax ? (
                     <div className="mt-2 bg-stone-900 border border-black p-2 font-mono text-[11px] text-neo-yellow animate-in fade-in duration-150">
                       <code>{challenge.theory.syntax}</code>
                     </div>
@@ -219,37 +233,69 @@ export const ChallengeSidebar: React.FC<ChallengeSidebarProps> = ({
 
         {/* 4. SISTEMA DE PISTAS PROGRESIVAS (ZEIGARNIK) */}
         <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-              Pistas de Investigación ({challenge.hints.length})
-            </span>
-            <span className="text-[10px] font-bold text-stone-500">
-              {revealedHints.length === 0 ? 'Sin pistas (+25 XP bono)' : 'Pistas consultadas'}
-            </span>
-          </div>
-
-          {challenge.hints.map((hint, idx) => {
-            const isRevealed = revealedHints.includes(idx);
-            return (
-              <div key={idx} className="border-2 border-black bg-white overflow-hidden shadow-neo-sm">
-                {isRevealed ? (
-                  <div className="p-2.5 bg-yellow-50 text-xs text-stone-800 font-medium">
-                    <span className="font-bold text-black mr-1">Pista {idx + 1}:</span>
-                    {hint}
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleRevealHint(idx)}
-                    className="w-full text-left p-2 bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700 flex items-center justify-between transition-colors"
-                  >
-                    <span>🔒 Revelar Pista #{idx + 1}</span>
-                    <span className="text-[10px] font-black text-stone-500">Click para ver</span>
-                  </button>
-                )}
+          {isSolitaryMode ? (
+            <div className="border-2 border-black bg-purple-100 p-3 shadow-neo-sm">
+              <div className="flex items-center gap-1.5 text-xs font-black uppercase text-purple-950 mb-1">
+                <EyeOff className="w-4 h-4 text-purple-800" />
+                <span>Modo Detective Solitario</span>
               </div>
-            );
-          })}
+              <p className="text-xs text-purple-900 font-semibold leading-relaxed">
+                Las pistas están totalmente deshabilitadas en este modo. Resuelve el caso deduciendo la solución por tu cuenta para reclamar tu bonificación del <strong>+50% XP</strong>.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1">
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+                  Pistas de Investigación ({challenge.hints.length})
+                </span>
+                <span className="text-[10px] font-bold text-stone-500">
+                  {revealedHints.length === 0 ? 'Sin pistas (+25 XP bono)' : 'Pistas consultadas'}
+                </span>
+              </div>
+
+              {challenge.hints.map((hint, idx) => {
+                const isRevealed = revealedHints.includes(idx);
+                return (
+                  <div key={idx} className="border-2 border-black bg-white overflow-hidden shadow-neo-sm">
+                    {isRevealed ? (
+                      <div className="p-2.5 bg-yellow-50 text-xs text-stone-800 font-medium">
+                        <span className="font-bold text-black mr-1">Pista {idx + 1}:</span>
+                        {hint}
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => handleRevealHint(idx)}
+                        className="w-full text-left p-2 bg-stone-100 hover:bg-stone-200 text-xs font-bold text-stone-700 flex items-center justify-between transition-colors"
+                      >
+                        <span>🔒 Revelar Pista #{idx + 1}</span>
+                        <span className="text-[10px] font-black text-stone-500">Click para ver</span>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+
+              {onOpenSolutionModal && !isCompleted && (
+                <div className="pt-2 border-t border-black/10">
+                  <button
+                    type="button"
+                    onClick={onOpenSolutionModal}
+                    className="w-full text-left p-2 bg-red-50 hover:bg-red-100 text-red-950 border border-red-300 text-xs font-bold flex items-center justify-between transition-colors shadow-neo-sm"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-red-600 font-bold">⚠️</span>
+                      <span>¿Atascado? Revelar Solución Oficial</span>
+                    </span>
+                    <span className="text-[10px] font-black uppercase text-red-700 bg-red-200 px-1.5 py-0.5 border border-red-400">
+                      -70% XP
+                    </span>
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

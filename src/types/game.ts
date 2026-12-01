@@ -1,9 +1,11 @@
+export type GameMode = 'clasico' | 'contrarreloj' | 'solitario' | 'extremo';
+
 export interface Badge {
   id: string;
   name: string;
   description: string;
   icon: string; // Emoji o nombre de icono Lucide
-  category: 'basico' | 'intermedio' | 'avanzado' | 'racha';
+  category: 'basico' | 'intermedio' | 'avanzado' | 'racha' | 'velocidad' | 'hardcore' | 'extremo';
   unlockedAt?: string;
   isSecret?: boolean;
 }
@@ -35,6 +37,8 @@ export interface LessonChallenge {
   hints: string[]; // Pistas progresivas
   requiredKeywords?: string[];
   strictOrder?: boolean;
+  timeLimitSeconds?: number; // Para Modo Contrarreloj (ej. 60 o 90s)
+  maxExecutionTimeMs?: number; // Para Casos Extremos (ej. < 15ms)
   xpReward: number;
 }
 
@@ -60,7 +64,7 @@ export interface GameState {
   xp: number;
   streakDays: number;
   lastActiveDate: string;
-  completedChallenges: Record<string, { completedAt: string; usedHints: boolean; attempts: number }>;
+  completedChallenges: Record<string, { completedAt: string; usedHints: boolean; usedSolution?: boolean; attempts: number }>;
   userQueries: Record<string, string>; // Código guardado por reto
   unlockedBadges: string[];
 
@@ -68,13 +72,21 @@ export interface GameState {
   currentModuleId: string;
   currentChallengeId: string;
 
+  // Modos de Juego y Desafíos Especiales
+  activeMode: GameMode;
+  caseModes: Record<string, GameMode>; // Modo fijado por caso (moduleId -> GameMode)
+  modeCompletions: Record<string, GameMode[]>; // Retos completados en cada modo
+
   // Acciones
+  setActiveMode: (mode: GameMode) => void;
+  setCaseMode: (moduleId: string, mode: GameMode) => void;
+  recordModeVictory: (challengeId: string, mode: GameMode) => void;
   setUsername: (name: string) => void;
   setUserSession: (username: string, token: string, userData?: { xp?: number; streakDays?: number; badgesCount?: number }) => void;
   logoutToGuest: () => void;
   setCurrentChallenge: (moduleId: string, challengeId: string) => void;
   saveUserQuery: (challengeId: string, query: string) => void;
-  completeChallenge: (challengeId: string, xp: number, usedHints: boolean) => { earnedXp: number; newBadges: Badge[] };
+  completeChallenge: (challengeId: string, xp: number, usedHints: boolean, usedSolution?: boolean) => { earnedXp: number; newBadges: Badge[] };
   unlockBadge: (badgeId: string) => void;
   checkStreak: () => void;
   resetProgress: () => void;

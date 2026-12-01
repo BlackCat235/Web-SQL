@@ -1,15 +1,74 @@
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
-import { sql } from '@codemirror/lang-sql';
-import { Play, RotateCcw, Sparkles } from 'lucide-react';
+import { sql, SQLite } from '@codemirror/lang-sql';
+import { EditorState } from '@codemirror/state';
+import { Play, RotateCcw, Sparkles, Eraser } from 'lucide-react';
 
 interface SqlEditorProps {
   code: string;
   onChange: (value: string) => void;
   onExecute: () => void;
   onReset: () => void;
+  onClear?: () => void;
   isLoading: boolean;
 }
+
+const SQL_AUTO_UPPER_KEYWORDS = new Set([
+  'select', 'from', 'where', 'and', 'or', 'not', 'in', 'is', 'null', 'like',
+  'order', 'by', 'asc', 'desc', 'group', 'having', 'join', 'inner', 'left',
+  'right', 'full', 'outer', 'cross', 'on', 'as', 'distinct', 'count', 'sum',
+  'avg', 'min', 'max', 'limit', 'offset', 'insert', 'into', 'values', 'update',
+  'set', 'delete', 'create', 'table', 'alter', 'add', 'column', 'drop',
+  'primary', 'key', 'foreign', 'references', 'default', 'unique', 'check',
+  'with', 'over', 'partition', 'row_number', 'rank', 'dense_rank', 'lag', 'lead',
+  'case', 'when', 'then', 'else', 'end', 'index', 'explain', 'integer',
+  'text', 'real', 'blob', 'between', 'union', 'all', 'exists', 'cast',
+  'view', 'begin', 'transaction', 'commit', 'rollback', 'coalesce', 'if', 'database', 'use'
+]);
+
+function isInsideStringOrComment(lineText: string, posInLine: number): boolean {
+  const textBefore = lineText.slice(0, posInLine);
+  if (textBefore.includes('--')) {
+    const commentIdx = textBefore.indexOf('--');
+    if (posInLine > commentIdx) return true;
+  }
+  const quotesCount = (textBefore.match(/'/g) || []).length;
+  if (quotesCount % 2 !== 0) return true;
+  return false;
+}
+
+const autoUpperSqlExtension = EditorState.transactionFilter.of((tr) => {
+  if (!tr.docChanged) return tr;
+
+  const extraChanges: { from: number; to: number; insert: string }[] = [];
+  tr.changes.iterChanges((_fromA, _toA, fromB, _toB, inserted) => {
+    const text = inserted.toString();
+    // Se activa al escribir un delimitador: espacio, salto de línea, coma, punto y coma, paréntesis
+    if (/[\s,;()]/.test(text)) {
+      const doc = tr.newDoc;
+      const line = doc.lineAt(fromB);
+      const posInLine = fromB - line.from;
+      if (isInsideStringOrComment(line.text, posInLine)) return;
+
+      const textBefore = doc.sliceString(line.from, fromB);
+      const match = textBefore.match(/([a-zA-Z_]+)$/);
+      if (match) {
+        const word = match[1];
+        if (SQL_AUTO_UPPER_KEYWORDS.has(word.toLowerCase()) && word !== word.toUpperCase()) {
+          const wordFrom = fromB - word.length;
+          extraChanges.push({
+            from: wordFrom,
+            to: fromB,
+            insert: word.toUpperCase()
+          });
+        }
+      }
+    }
+  });
+
+  if (extraChanges.length === 0) return tr;
+  return [tr, { changes: extraChanges, sequential: true }];
+});
 
 const QUICK_SQL_KEYWORDS = [
   'SELECT',
@@ -35,9 +94,18 @@ export const SqlEditor: React.FC<SqlEditorProps> = ({
   onChange,
   onExecute,
   onReset,
+  onClear,
   isLoading
 }) => {
   const editorRef = useRef<ReactCodeMirrorRef>(null);
+
+  const extensions = useMemo(() => [
+    sql({
+      dialect: SQLite,
+      upperCaseKeywords: true
+    }),
+    autoUpperSqlExtension
+  ], []);
 
   const insertToken = (token: string) => {
     const view = editorRef.current?.view;
@@ -80,6 +148,17 @@ export const SqlEditor: React.FC<SqlEditorProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          {onClear && (
+            <button
+              onClick={onClear}
+              className="flex items-center gap-1 bg-stone-700 hover:bg-stone-600 text-stone-200 border border-black px-2.5 py-1 text-xs font-bold transition-all active:translate-y-0.5"
+              title="Limpiar editor para escribir desde una hoja en blanco"
+            >
+              <Eraser className="w-3 h-3 text-stone-300" />
+              <span className="hidden sm:inline">Limpiar</span>
+            </button>
+          )}
+
           <button
             onClick={onReset}
             className="flex items-center gap-1 bg-stone-700 hover:bg-stone-600 text-stone-200 border border-black px-2.5 py-1 text-xs font-bold transition-all active:translate-y-0.5"
@@ -110,7 +189,7 @@ export const SqlEditor: React.FC<SqlEditorProps> = ({
           value={code}
           height="100%"
           theme="dark"
-          extensions={[sql()]}
+          extensions={extensions}
           onChange={(val) => onChange(val)}
           basicSetup={{
             lineNumbers: true,
