@@ -26,6 +26,7 @@ import { XpToastNotification, type XpToastData } from './components/XpToastNotif
 import { LESSON_MODULES } from './data/modules';
 import { sqlEngine } from './engine/sqlEngine';
 import { useGameStore } from './store/useGameStore';
+import { syncUserProgressToServer } from './services/api';
 import type { QueryResult, TableSchemaInfo, ValidationResult } from './types/sql';
 import { BookOpen, Code, Table } from 'lucide-react';
 
@@ -253,6 +254,24 @@ export const App: React.FC = () => {
           // Si es modo extremo y la latencia fue <= 10ms, otorgar medalla
           if (activeMode === 'extremo' && userRes.executionTimeMs <= 10) {
             unlockBadge('extreme_optimizer');
+          }
+
+          // Sincronizar automáticamente el nuevo progreso con el servidor si es usuario registrado
+          const latest = useGameStore.getState();
+          if (!latest.isGuest && latest.username && latest.username !== 'Invitado') {
+            void syncUserProgressToServer({
+              username: latest.username,
+              xp: latest.xp,
+              streakDays: latest.streakDays,
+              badgesCount: latest.unlockedBadges.length,
+              progress: {
+                unlockedBadges: latest.unlockedBadges,
+                completedChallenges: latest.completedChallenges,
+                userQueries: latest.userQueries,
+                caseModes: latest.caseModes,
+                modeCompletions: latest.modeCompletions
+              }
+            });
           }
 
           addToast('earned', '¡Misión cumplida! Has resuelto la pista.', `+${earnedXp} XP`);

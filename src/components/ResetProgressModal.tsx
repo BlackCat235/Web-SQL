@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
+import { resetUserProgressOnServer } from '../services/api';
 import { AlertTriangle, Trash2, X, RotateCcw } from 'lucide-react';
 
 interface ResetProgressModalProps {
@@ -13,19 +14,28 @@ export const ResetProgressModal: React.FC<ResetProgressModalProps> = ({
   onClose,
   onSuccess
 }) => {
-  const { username, xp, unlockedBadges, completedChallenges, resetProgress } = useGameStore();
+  const { username, isGuest, xp, unlockedBadges, completedChallenges, resetProgress } = useGameStore();
   const [confirmText, setConfirmText] = useState<string>('');
+  const [isResetting, setIsResetting] = useState<boolean>(false);
 
   if (!isOpen) return null;
 
   const isConfirmed = confirmText.trim().toUpperCase() === 'REINICIAR';
 
-  const handleReset = () => {
-    if (!isConfirmed) return;
-    resetProgress();
-    setConfirmText('');
-    onSuccess();
-    onClose();
+  const handleReset = async () => {
+    if (!isConfirmed || isResetting) return;
+    setIsResetting(true);
+    try {
+      if (!isGuest && username && username !== 'Invitado') {
+        await resetUserProgressOnServer(username);
+      }
+      resetProgress();
+      setConfirmText('');
+      onSuccess();
+      onClose();
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   const handleCancel = () => {
@@ -104,15 +114,15 @@ export const ResetProgressModal: React.FC<ResetProgressModalProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            disabled={!isConfirmed}
+            disabled={!isConfirmed || isResetting}
             className={`w-full sm:w-auto neo-btn text-xs font-black uppercase py-2 px-4 border-2 border-black shadow-neo-sm flex items-center justify-center gap-1.5 ${
-              isConfirmed
+              isConfirmed && !isResetting
                 ? 'bg-red-600 hover:bg-red-700 text-white cursor-pointer'
                 : 'bg-stone-300 text-stone-500 cursor-not-allowed opacity-60'
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Confirmar y Reiniciar Todo</span>
+            <span>{isResetting ? 'Reiniciando...' : 'Confirmar y Reiniciar Todo'}</span>
           </button>
         </div>
       </div>

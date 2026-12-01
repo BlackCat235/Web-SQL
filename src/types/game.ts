@@ -82,7 +82,20 @@ export interface GameState {
   setCaseMode: (moduleId: string, mode: GameMode) => void;
   recordModeVictory: (challengeId: string, mode: GameMode) => void;
   setUsername: (name: string) => void;
-  setUserSession: (username: string, token: string, userData?: { xp?: number; streakDays?: number; badgesCount?: number }) => void;
+  setUserSession: (
+    username: string,
+    token: string,
+    userData?: {
+      xp?: number;
+      streakDays?: number;
+      badgesCount?: number;
+      unlockedBadges?: string[];
+      completedChallenges?: Record<string, { completedAt: string; usedHints: boolean; usedSolution?: boolean; attempts: number }>;
+      userQueries?: Record<string, string>;
+      caseModes?: Record<string, GameMode>;
+      modeCompletions?: Record<string, GameMode[]>;
+    }
+  ) => void;
   logoutToGuest: () => void;
   setCurrentChallenge: (moduleId: string, challengeId: string) => void;
   saveUserQuery: (challengeId: string, query: string) => void;

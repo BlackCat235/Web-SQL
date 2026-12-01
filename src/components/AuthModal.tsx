@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { getUserRank } from '../data/badges';
 import { X, User, Trophy, Flame, Shield, Check, Lock, LogIn, UserPlus, Database, CheckCircle2 } from 'lucide-react';
-import { getApiEndpoint } from '../services/api';
+import { getApiEndpoint, syncUserProgressToServer, type PersistedUserProgress } from '../services/api';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -23,6 +23,7 @@ interface LocalAccount {
   xp: number;
   streakDays: number;
   badgesCount: number;
+  progress?: PersistedUserProgress | null;
   updatedAt: string;
 }
 
@@ -54,7 +55,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     logoutToGuest,
     xp,
     streakDays,
-    unlockedBadges
+    unlockedBadges,
+    completedChallenges,
+    userQueries,
+    caseModes,
+    modeCompletions
   } = useGameStore();
 
   const [activeTab, setActiveTab] = useState<'perfil' | 'ranking'>('perfil');
@@ -132,7 +137,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     if (existingIndex >= 0) {
       list[existingIndex] = {
         ...list[existingIndex],
-        xp: Math.max(list[existingIndex].xp, xp),
+        xp,
         streak_days: streakDays,
         badges_count: unlockedBadges.length,
         isCurrentUser: true
@@ -157,6 +162,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const buildCurrentProgress = (): PersistedUserProgress => ({
+    unlockedBadges,
+    completedChallenges,
+    userQueries,
+    caseModes,
+    modeCompletions
+  });
+
+  const handleSyncNow = async () => {
+    if (isGuest || !username || username === 'Invitado') return;
+    setIsSubmitting(true);
+    setStatusMessage(null);
+    const ok = await syncUserProgressToServer({
+      username,
+      xp,
+      streakDays,
+      badgesCount: unlockedBadges.length,
+      progress: buildCurrentProgress()
+    });
+    setStatusMessage({
+      type: ok ? 'success' : 'info',
+      text: ok ? '¡Progreso sincronizado con el servidor!' : 'Progreso respaldado localmente en tu navegador.'
+    });
+    setIsSubmitting(false);
+  };
+
   const handleSubmitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanUsername = formUsername.trim();
@@ -169,8 +200,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     setStatusMessage(null);
 
     let backendSuccess = false;
+    const currentProgress = buildCurrentProgress();
 
-    // Intentar guardar en MySQL de Laragon
+    // Intentar sincronizar con el servidor
     try {
       const payload = {
         username: cleanUsername,
@@ -178,7 +210,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         mode: authMode,
         xp,
         streakDays,
-        badgesCount: unlockedBadges.length
+        badgesCount: unlockedBadges.length,
+        progress: currentProgress
       };
 
       const res = await fetch(getApiEndpoint('sync.php'), {
@@ -192,10 +225,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       if (res.ok && data?.status === 'success') {
         backendSuccess = true;
         const u = data.usuario;
+        const serverProgress: PersistedUserProgress | null = u.progress || null;
+        const restoredProgress = authMode === 'login'
+          ? {
+              unlockedBadges: serverProgress?.unlockedBadges ?? [],
+              completedChallenges: serverProgress?.completedChallenges ?? {},
+              userQueries: serverProgress?.userQueries ?? {},
+              caseModes: serverProgress?.caseModes ?? {},
+              modeCompletions: serverProgress?.modeCompletions ?? {}
+            }
+          : currentProgress;
+
         setUserSession(u.username, 'session-' + Date.now(), {
           xp: u.xp,
           streakDays: u.streakDays,
-          badgesCount: u.badgesCount
+          badgesCount: u.badgesCount,
+          ...restoredProgress
         });
         setUsername(u.username);
         setStatusMessage({
@@ -211,7 +256,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       backendSuccess = false;
     }
 
-    // Fallback a almacenamiento local si MySQL no respondió
+    // Fallback a almacenamiento local si el servidor no respondió
     if (!backendSuccess) {
       const localAccounts = getLocalAccounts();
       const existingAccount = localAccounts[cleanUsername.toLowerCase()];
@@ -223,13 +268,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           xp,
           streakDays,
           badgesCount: unlockedBadges.length,
+          progress: currentProgress,
           updatedAt: new Date().toISOString()
         };
         saveLocalAccount(newAccount);
         setUserSession(cleanUsername, 'session-local-' + Date.now(), {
           xp,
           streakDays,
-          badgesCount: unlockedBadges.length
+          badgesCount: unlockedBadges.length,
+          ...currentProgress
         });
         setUsername(cleanUsername);
         setStatusMessage({
@@ -246,10 +293,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             setIsSubmitting(false);
             return;
           }
+          const savedProg = existingAccount.progress;
           setUserSession(existingAccount.username, 'session-local-' + Date.now(), {
-            xp: Math.max(existingAccount.xp, xp),
-            streakDays: Math.max(existingAccount.streakDays, streakDays),
-            badgesCount: Math.max(existingAccount.badgesCount, unlockedBadges.length)
+            xp: existingAccount.xp,
+            streakDays: existingAccount.streakDays,
+            badgesCount: existingAccount.badgesCount,
+            unlockedBadges: savedProg?.unlockedBadges ?? [],
+            completedChallenges: savedProg?.completedChallenges ?? {},
+            userQueries: savedProg?.userQueries ?? {},
+            caseModes: savedProg?.caseModes ?? {},
+            modeCompletions: savedProg?.modeCompletions ?? {}
           });
           setUsername(existingAccount.username);
           setStatusMessage({
@@ -263,12 +316,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             xp,
             streakDays,
             badgesCount: unlockedBadges.length,
+            progress: currentProgress,
             updatedAt: new Date().toISOString()
           });
           setUserSession(cleanUsername, 'session-local-' + Date.now(), {
             xp,
             streakDays,
-            badgesCount: unlockedBadges.length
+            badgesCount: unlockedBadges.length,
+            ...currentProgress
           });
           setUsername(cleanUsername);
           setStatusMessage({
@@ -462,7 +517,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   </p>
                   <div className="pt-2 flex justify-between items-center">
                     <button
-                      onClick={handleSubmitAuth}
+                      type="button"
+                      onClick={handleSyncNow}
                       disabled={isSubmitting}
                       className="neo-btn bg-white hover:bg-stone-100 text-xs py-1 px-3 text-black font-bold"
                     >

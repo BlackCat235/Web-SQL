@@ -38,6 +38,7 @@ try {
             `xp` INT NOT NULL DEFAULT 0,
             `streak_days` INT NOT NULL DEFAULT 1,
             `badges_count` INT NOT NULL DEFAULT 0,
+            `progress_json` LONGTEXT NULL,
             `last_active_at` DATETIME NOT NULL,
             `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -45,9 +46,15 @@ try {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ");
 
-    // Asegurar columna password_hash si la tabla ya existía
+    // Asegurar columnas nuevas si la tabla ya existía
     try {
         $pdo->exec("ALTER TABLE `usuarios` ADD COLUMN `password_hash` VARCHAR(255) NULL AFTER `username`");
+    } catch (Exception $ignored) {
+        // La columna ya existe
+    }
+
+    try {
+        $pdo->exec("ALTER TABLE `usuarios` ADD COLUMN `progress_json` LONGTEXT NULL AFTER `badges_count`");
     } catch (Exception $ignored) {
         // La columna ya existe
     }

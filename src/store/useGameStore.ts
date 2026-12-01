@@ -56,7 +56,12 @@ export const useGameStore = create<GameState>()(
         apiToken: token,
         isGuest: false,
         xp: userData?.xp !== undefined ? userData.xp : state.xp,
-        streakDays: userData?.streakDays !== undefined ? userData.streakDays : state.streakDays
+        streakDays: userData?.streakDays !== undefined ? userData.streakDays : state.streakDays,
+        unlockedBadges: userData?.unlockedBadges !== undefined ? userData.unlockedBadges : state.unlockedBadges,
+        completedChallenges: userData?.completedChallenges !== undefined ? userData.completedChallenges : state.completedChallenges,
+        userQueries: userData?.userQueries !== undefined ? userData.userQueries : state.userQueries,
+        caseModes: userData?.caseModes !== undefined ? userData.caseModes : state.caseModes,
+        modeCompletions: userData?.modeCompletions !== undefined ? userData.modeCompletions : state.modeCompletions
       })),
 
       logoutToGuest: () => set({
