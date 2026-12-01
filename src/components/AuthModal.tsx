@@ -26,16 +26,6 @@ interface LocalAccount {
   updatedAt: string;
 }
 
-// Alumnos de referencia en caso de que MySQL no esté disponible
-const FALLBACK_LEADERBOARD: LeaderboardUser[] = [
-  { username: 'DataMaster99', xp: 2850, streak_days: 14, badges_count: 10 },
-  { username: 'QueryNinja_ES', xp: 2100, streak_days: 9, badges_count: 8 },
-  { username: 'Sofia_SQL', xp: 1750, streak_days: 7, badges_count: 7 },
-  { username: 'CarlosDev', xp: 1420, streak_days: 5, badges_count: 6 },
-  { username: 'LuciaData', xp: 980, streak_days: 4, badges_count: 5 },
-  { username: 'BetoQueries', xp: 820, streak_days: 3, badges_count: 4 },
-];
-
 function getLocalAccounts(): Record<string, LocalAccount> {
   try {
     const raw = localStorage.getItem('sqlab_local_accounts');
@@ -76,29 +66,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Datos del Leaderboard y estado de sincronización con Laragon MySQL
-  const [rawLeaderboard, setRawLeaderboard] = useState<LeaderboardUser[]>(FALLBACK_LEADERBOARD);
-  const [isSyncWithMySql, setIsSyncWithMySql] = useState(false);
+  // Datos del Leaderboard y estado de carga / sincronización
+  const [rawLeaderboard, setRawLeaderboard] = useState<LeaderboardUser[]>([]);
+  const [isLoadingRanking, setIsLoadingRanking] = useState(false);
+  const [isSyncWithServer, setIsSyncWithServer] = useState(false);
 
   const currentRank = getUserRank(xp);
 
-  // Cargar ranking real de MySQL desde Laragon
+  // Cargar ranking real desde el servidor
   useEffect(() => {
     if (activeTab === 'ranking' && isOpen) {
+      let isMounted = true;
+      setIsLoadingRanking(true);
       fetch(getApiEndpoint('ranking.php'))
         .then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
         })
         .then(data => {
-          if (data?.status === 'success' && Array.isArray(data.ranking) && data.ranking.length > 0) {
+          if (!isMounted) return;
+          if (data?.status === 'success' && Array.isArray(data.ranking)) {
             setRawLeaderboard(data.ranking);
-            setIsSyncWithMySql(true);
+            setIsSyncWithServer(true);
+          } else {
+            setRawLeaderboard([]);
+            setIsSyncWithServer(false);
           }
         })
         .catch(() => {
-          setIsSyncWithMySql(false);
+          if (!isMounted) return;
+          setRawLeaderboard([]);
+          setIsSyncWithServer(false);
+        })
+        .finally(() => {
+          if (isMounted) setIsLoadingRanking(false);
         });
+
+      return () => {
+        isMounted = false;
+      };
     }
   }, [activeTab, isOpen]);
 
@@ -194,7 +200,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         setUsername(u.username);
         setStatusMessage({
           type: 'success',
-          text: `¡Cuenta ${authMode === 'registro' ? 'creada' : 'iniciada'} y guardada en MySQL de Laragon!`
+          text: `¡Cuenta ${authMode === 'registro' ? 'creada' : 'iniciada'} y sincronizada correctamente!`
         });
       } else if (data?.message) {
         setStatusMessage({ type: 'error', text: data.message });
@@ -400,7 +406,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
                   <p className="text-xs text-stone-600 font-medium">
                     {authMode === 'registro'
-                      ? 'Crea tu cuenta para guardar tu progreso, medallas y posición en el ranking de Laragon MySQL.'
+                      ? 'Crea tu cuenta para guardar tu progreso, medallas y posición en el ranking oficial.'
                       : 'Ingresa con tu usuario y contraseña registrados.'}
                   </p>
 
@@ -498,9 +504,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 <CheckCircle2 className="w-4 h-4 text-green-700 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-xs font-bold text-black">
-                    {isSyncWithMySql
-                      ? 'Sincronizado con MySQL en Laragon (Base de datos: sqlab_es).'
-                      : 'Ranking Local • Tu posición se calcula en vivo según tu XP ganado.'}
+                    {isLoadingRanking
+                      ? 'Actualizando tabla de clasificación...'
+                      : isSyncWithServer
+                      ? 'Ranking global actualizado en tiempo real.'
+                      : 'Ranking de la academia • Tu posición se actualiza según tu XP ganado.'}
                   </p>
                   <p className="text-[10px] text-stone-600 mt-0.5">
                     Tu usuario aparece destacado con la etiqueta <strong>⭐ TÚ</strong>.
@@ -513,8 +521,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 <span className="text-xs font-black uppercase text-stone-500">Puntaje XP</span>
               </div>
 
-              <div className="space-y-1.5">
-                {displayLeaderboard.map((user, idx) => {
+              {isLoadingRanking ? (
+                <div className="py-8 text-center space-y-2 border-2 border-dashed border-stone-300 bg-stone-50">
+                  <div className="w-6 h-6 border-3 border-black border-t-neo-yellow rounded-full animate-spin mx-auto" />
+                  <p className="text-xs font-bold text-stone-600">Cargando clasificación oficial...</p>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {displayLeaderboard.map((user, idx) => {
                   const isTop1 = idx === 0;
                   const isTop2 = idx === 1;
                   const isTop3 = idx === 2;
@@ -582,8 +596,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                       </span>
                     </div>
                   );
-                })}
-              </div>
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import type { LessonModule } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
-import { getUserRank } from '../data/badges';
-import { CheckCircle2, ArrowRight, Sparkles, X, Lock, UserPlus } from 'lucide-react';
+import { getUserRank, ALL_BADGES } from '../data/badges';
+import { CheckCircle2, ArrowRight, Sparkles, X, Lock, UserPlus, GraduationCap } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface CaseCompletedModalProps {
@@ -12,6 +12,7 @@ interface CaseCompletedModalProps {
   nextModule: LessonModule | null;
   onProceedToNextModule: (nextModuleId: string) => void;
   onRequireAuth: () => void;
+  onOpenFinalExam?: () => void;
 }
 
 export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
@@ -20,7 +21,8 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
   currentModule,
   nextModule,
   onProceedToNextModule,
-  onRequireAuth
+  onRequireAuth,
+  onOpenFinalExam
 }) => {
   const { xp, unlockedBadges, isGuest } = useGameStore();
   const currentRank = getUserRank(xp);
@@ -106,7 +108,7 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
             <div className="bg-stone-50 border-2 border-black p-2.5 shadow-neo-sm">
               <span className="text-[10px] font-black uppercase text-stone-500 block">Medallas</span>
               <span className="text-base font-mono font-black text-blue-600 block mt-0.5">
-                {unlockedBadges.length}/12
+                {unlockedBadges.length}/{ALL_BADGES.length}
               </span>
             </div>
           </div>
@@ -141,9 +143,15 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
               )}
             </div>
           ) : (
-            <div className="border-2 border-black bg-yellow-50 p-3 text-center">
-              <p className="text-xs font-black text-black">
-                ¡Felicidades! Has completado todos los casos disponibles de la academia.
+            <div className="border-2 border-black bg-purple-50 p-4 text-center space-y-2 shadow-neo-sm">
+              <span className="text-2xl block">🎓</span>
+              <p className="text-xs font-black uppercase text-purple-950">
+                ¡Has completado todos los expedientes de la academia!
+              </p>
+              <p className="text-[11px] text-purple-900 font-medium leading-relaxed">
+                {isGuest
+                  ? 'Crea tu cuenta de detective para desbloquear el Examen Final interactivo y certificar tu Diploma Oficial.'
+                  : 'Has demostrado tu maestría resolviendo cada uno de los casos. Tu Examen Final y Certificación Oficial ya están listos.'}
               </p>
             </div>
           )}
@@ -158,7 +166,7 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
             Permanecer aquí para repasar
           </button>
 
-          {nextModule && (
+          {nextModule ? (
             <button
               onClick={handleNextClick}
               className={`w-full sm:w-auto text-xs font-black uppercase px-4 py-2.5 border-2 border-black shadow-neo-sm flex items-center justify-center gap-2 transition-transform active:translate-y-0.5 ${
@@ -178,6 +186,21 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
                   <ArrowRight className="w-4 h-4 stroke-[3]" />
                 </>
               )}
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                onClose();
+                if (isGuest) {
+                  onRequireAuth();
+                } else if (onOpenFinalExam) {
+                  onOpenFinalExam();
+                }
+              }}
+              className="w-full sm:w-auto text-xs font-black uppercase px-4 py-2.5 border-2 border-black shadow-neo bg-purple-200 hover:bg-purple-300 text-purple-950 flex items-center justify-center gap-2 transition-transform active:translate-y-0.5 animate-pulse"
+            >
+              <GraduationCap className="w-4 h-4 stroke-[2.5]" />
+              <span>{isGuest ? 'Crear Cuenta para Certificarme' : 'Rendir Examen & Diploma'}</span>
             </button>
           )}
         </div>

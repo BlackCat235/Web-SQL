@@ -21,6 +21,10 @@ export interface TableSchemaInfo {
   sql: string;
   columns: TableColumnInfo[];
   rowCount: number;
+  rows?: {
+    columns: string[];
+    values: any[][];
+  };
 }
 
 export interface ValidationResult {

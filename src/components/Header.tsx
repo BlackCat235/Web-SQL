@@ -1,7 +1,8 @@
 import React from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { getUserRank, getNextRank } from '../data/badges';
-import { Flame, Trophy, Database, ShieldCheck, Home, Compass, Sparkles, UserPlus, LogOut } from 'lucide-react';
+import { getUserRank, getNextRank, ALL_BADGES } from '../data/badges';
+import { LESSON_MODULES } from '../data/modules';
+import { Flame, Trophy, Database, ShieldCheck, Home, Compass, Sparkles, UserPlus, LogOut, BookOpen, RotateCcw, GraduationCap } from 'lucide-react';
 import { APP_VERSION } from '../constants/version';
 
 interface HeaderProps {
@@ -10,6 +11,9 @@ interface HeaderProps {
   onOpenBadges: () => void;
   onOpenSchema: () => void;
   onOpenAuth: () => void;
+  onOpenIntro?: () => void;
+  onOpenResetProgress?: () => void;
+  onOpenFinalExam?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,9 +21,17 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   onOpenBadges,
   onOpenSchema,
-  onOpenAuth
+  onOpenAuth,
+  onOpenIntro,
+  onOpenResetProgress,
+  onOpenFinalExam
 }) => {
-  const { xp, streakDays, username, isGuest, unlockedBadges, logoutToGuest } = useGameStore();
+  const { xp, streakDays, username, isGuest, unlockedBadges, logoutToGuest, completedChallenges } = useGameStore();
+
+  const allChallengesCompleted = LESSON_MODULES.every(m =>
+    m.challenges.every(c => !!completedChallenges[c.id])
+  );
+  const isEligibleForDiploma = !isGuest && allChallengesCompleted;
 
   const currentRank = getUserRank(xp);
   const { nextRank, xpNeeded, progressPercent } = getNextRank(xp);
@@ -134,13 +146,24 @@ export const Header: React.FC<HeaderProps> = ({
               title="Ver Colección de Medallas"
             >
               <Trophy className="w-3.5 h-3.5 text-black" />
-              <span>{unlockedBadges.length}/12</span>
+              <span>{unlockedBadges.length}/{ALL_BADGES.length}</span>
             </button>
           </div>
         )}
 
-        {/* Acciones de la derecha: Esquema BD y Botón Perfil */}
+        {/* Acciones de la derecha: Esquema BD, Manual SQL y Botón Perfil */}
         <div className="flex items-center gap-2">
+          {onOpenIntro && (
+            <button
+              onClick={onOpenIntro}
+              className="flex items-center gap-1 bg-yellow-100 hover:bg-yellow-200 border-2 border-black px-2 sm:px-2.5 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5"
+              title="Manual de Introducción: ¿Qué es SQL, Por qué y Dónde se aplica?"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-black" />
+              <span className="hidden md:inline">¿Qué es SQL?</span>
+            </button>
+          )}
+
           {currentView === 'campus' && (
             <button
               onClick={onOpenSchema}
@@ -152,12 +175,24 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Botón Perfil / Iniciar Sesión */}
+          {isEligibleForDiploma && onOpenFinalExam && (
+            <button
+              onClick={onOpenFinalExam}
+              className="flex items-center gap-1 bg-purple-100 hover:bg-purple-200 text-purple-950 border-2 border-black px-2 sm:px-2.5 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5 animate-pulse"
+              title="¡Has completado todos los casos! Rendir Examen Final y obtener Diploma Oficial"
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-purple-900" />
+              <span className="hidden xl:inline">Diploma</span>
+            </button>
+          )}
+
+          {/* Botón Perfil / Iniciar Sesión / Opciones de Cuenta */}
           <button
             onClick={onOpenAuth}
             className={`flex items-center gap-1.5 border-2 border-black px-2.5 sm:px-3 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5 ${
               isGuest ? 'bg-neo-yellow hover:bg-[#ffea2e]' : 'bg-neo-green hover:bg-[#2fe06f]'
             }`}
+            title={isGuest ? 'Iniciar sesión o crear cuenta' : 'Abrir mi perfil de detective y ranking'}
           >
             {isGuest ? (
               <>
@@ -173,16 +208,29 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
-          {/* Botón directo de Cerrar Sesión para usuario registrado */}
+          {/* Opciones directas para usuario registrado: Reiniciar y Salir */}
           {!isGuest && (
-            <button
-              onClick={logoutToGuest}
-              className="flex items-center gap-1 bg-red-100 hover:bg-red-200 text-red-950 border-2 border-black px-2 sm:px-2.5 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5"
-              title="Cerrar sesión de detective"
-            >
-              <LogOut className="w-3.5 h-3.5 text-red-700" />
-              <span className="hidden sm:inline">Salir</span>
-            </button>
+            <>
+              {onOpenResetProgress && (
+                <button
+                  onClick={onOpenResetProgress}
+                  className="flex items-center gap-1 bg-stone-100 hover:bg-red-50 text-stone-700 hover:text-red-900 border-2 border-black px-2 sm:px-2.5 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5"
+                  title="Reiniciar progreso de cuenta a 0 XP"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-stone-600" />
+                  <span className="hidden lg:inline">Reiniciar</span>
+                </button>
+              )}
+
+              <button
+                onClick={logoutToGuest}
+                className="flex items-center gap-1 bg-red-100 hover:bg-red-200 text-red-950 border-2 border-black px-2 sm:px-2.5 py-1 text-xs font-black shadow-neo-sm transition-transform active:translate-y-0.5"
+                title="Cerrar sesión de detective"
+              >
+                <LogOut className="w-3.5 h-3.5 text-red-700" />
+                <span className="hidden sm:inline">Salir</span>
+              </button>
+            </>
           )}
         </div>
       </div>

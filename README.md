@@ -1,15 +1,15 @@
-# ⚡ SQLab ES — Plataforma Interactiva de SQL en Español (v1.0.0)
+# ⚡ SQLab ES — Plataforma Interactiva de SQL en Español (v3.0.0)
 
 <p align="center">
   <img src="public/favicon.svg" width="100" alt="SQLab ES Logo" />
 </p>
 
 <p align="center">
-  <strong>Aprende bases de datos y SQL desde cero hasta nivel profesional resolviendo casos de investigación reales con retroalimentación en tiempo real.</strong>
+  <strong>Aprende el 100% de SQL desde cero hasta Gran DBA resolviendo 12 casos de investigación reales con motor interactivo en tiempo real.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/BlackCat235/Web-SQL"><img src="https://img.shields.io/badge/Versi%C3%B3n-v1.0.0-FFE600?style=for-the-badge&logoColor=black&labelColor=black" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Versi%C3%B3n-v3.0.0-FFE600?style=for-the-badge&logoColor=black&labelColor=black" alt="Version"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Licencia-C%C3%B3digo%20Visible%20%2F%20Sin%20Modificaciones-00F0FF?style=for-the-badge&logoColor=black&labelColor=black" alt="Licencia"></a>
   <a href="https://github.com/BlackCat235/Web-SQL"><img src="https://img.shields.io/badge/Modo-Entorno%20Local%20(Laragon)-22C55E?style=for-the-badge&logoColor=black&labelColor=black" alt="Modo Local"></a>
   <a href="https://github.com/BlackCat235/Web-SQL"><img src="https://img.shields.io/badge/Espa%C3%B1ol-100%25-FF3366?style=for-the-badge&logoColor=black&labelColor=black" alt="Español"></a>
@@ -17,44 +17,57 @@
 
 ---
 
+## 📋 Historial de Versiones
+
+- **v3.0.0 (Actual):** Currículo 100% SQL (**12 casos reales / 32 pistas**), Visor de Esquema BD con **datos completos** en vivo, **8 niveles**, **30 medallas** automáticas, motor aislado para DDL/DML y correcciones QA. Ver [`docs/RELEASE_v3.0.0.md`](docs/RELEASE_v3.0.0.md).
+- **v2.0.0:** Modos de juego avanzados (Clásico, Contrarreloj `2x XP`, Solitario `+50% XP`, Extremo `2.5x XP`), auto-mayúsculas SQL, Manual "¿Qué es SQL?", solución oficial penalizada, toasts de XP, reinicio de cuenta y Examen Final con Diploma HD en Canvas. Ver [`docs/RELEASE_v2.0.0.md`](docs/RELEASE_v2.0.0.md).
+- **v1.0.0:** Lanzamiento inicial local con SQLite WASM + Laragon (PHP/MySQL). Ver [`CHANGELOG.md`](CHANGELOG.md).
+
+---
+
 ## 📌 Modalidad del Proyecto: Uso en Entorno Local
 
 > [!IMPORTANT]
-> **Esta versión (v1.0.0) está diseñada para ejecutarse en un entorno local** mediante **Laragon** (o cualquier stack con Apache, PHP 8+ y MySQL 8+ / MariaDB).  
+> **SQLab ES está diseñado para ejecutarse en un entorno local** mediante **Laragon** (o cualquier stack con Apache, PHP 8+ y MySQL 8+ / MariaDB).  
 > 
-> Las consultas SQL prácticas se resuelven en el cliente mediante **SQLite WebAssembly (WASM)** directamente en la memoria del navegador (máxima velocidad, sin costo de servidor y sin riesgos de seguridad), mientras que la autenticación de usuarios, el historial y el Ranking Global se sincronizan con la base de datos **MySQL local**.
+> Las consultas SQL prácticas (DQL, DML, DDL, Vistas y Transacciones ACID) se resuelven en el cliente mediante **SQLite WebAssembly (WASM)** directamente en la memoria del navegador, mientras que la autenticación de usuarios, el progreso y el Ranking Global se sincronizan con la base de datos local.
 
 ---
 
 ## 🎯 ¿Qué es SQLab ES?
 
-**SQLab ES** rompe con los típicos ejercicios abstractos de SQL. Aquí los alumnos asumen el papel de **Detectives de Bases de Datos**, enfrentándose a misterios empresariales con esquemas relacionales reales:
-- **Efecto Zeigarnik:** Casos abiertos estructurados para generar interés constante por resolver las pistas pendientes.
-- **Gamificación profunda:** Puntos de Experiencia (XP), contador de rachas diarias, 6 rangos (de *Novato de Consultas* a *Gran DBA Legendario*) y 12 medallas coleccionables.
-- **Diseño Neo-Brutalista Craft:** Interfaz con identidad gráfica audaz, tipografías monoespaciadas legibles (*JetBrains Mono* y *Plus Jakarta Sans*) y paleta de alto contraste.
+**SQLab ES** rompe con los tutoriales teóricos aburridos. Aquí los alumnos asumen el papel de **Detectives y Arquitectos de Bases de Datos**, resolviendo expedientes reales:
+- **100% del Estándar SQL:** Desde tu primer `SELECT` hasta diseñar bases de datos completas desde cero (`CREATE DATABASE` / `CREATE TABLE`, tipos de datos, `PRIMARY KEY`, `FOREIGN KEY`, `CHECK`, `UNIQUE`, `DROP TABLE`), vistas (`CREATE VIEW`), funciones de ventana (`ROW_NUMBER`, `LAG`), índices (`CREATE INDEX`) y transacciones ACID (`BEGIN TRANSACTION / COMMIT`).
+- **Visor de Esquema BD en Vivo con Datos Completos:** Inspecciona columnas, tipos de datos, `PK`, `NOT NULL`, la sentencia `CREATE TABLE` y todos los registros reales de cada tabla.
+- **4 Modos de Juego:** Clásico, Contrarreloj (`2x XP`), Detective Solitario (`+50% XP`) y Extremo (`2.5x XP`).
+- **Gamificación Profunda:** **8 niveles de rango** (hasta *Gran DBA Legendario* con 4,200 XP), **30 medallas reales**, rachas diarias y **Examen Final con Diploma HD** desbloqueable al completar el 100% de los casos como usuario registrado.
 
 ---
 
-## 📚 Expedientes de Investigación (8 Casos Prácticos)
+## 📚 Expedientes de Investigación (12 Casos Reales • 32 Pistas)
 
-| # | Expediente / Caso | Conceptos SQL Clave | Nivel | Acceso |
-|---|---|---|---|---|
-| **01** | **El Enigma de la Librería Fantasma** | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `AND / OR`, valores `NULL`. | Principiante | **Demo Pública** |
-| **02** | **La Fuga del Streaming Musical** | Agrupación: `COUNT`, `SUM`, `AVG`, `GROUP BY`, `HAVING`. | Básico-Intermedio | Requiere Registro |
-| **03** | **El Vínculo Perdido del E-Commerce** | Relaciones: `INNER JOIN`, `LEFT JOIN`, claves foráneas (`FK`). | Intermedio | Requiere Registro |
-| **04** | **La Auditoría del Inventario en Quiebra** | DML: `INSERT INTO`, `UPDATE`, `DELETE`, transacciones. | Intermedio | Requiere Registro |
-| **05** | **La Red Social en Escala** | DDL: `CREATE TABLE`, `ALTER TABLE`, `UNIQUE`, `CHECK`, `NOT NULL`. | Intermedio-Avanzado | Requiere Registro |
-| **06** | **El Organigrama Corporativo Secreto** | Subconsultas correlacionadas y CTEs recursivas (`WITH`). | Avanzado | Requiere Registro |
-| **07** | **El Fraude en la Bolsa de Valores** | Funciones de Ventana: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PARTITION BY`, `LEAD`, `LAG`. | Experto | Requiere Registro |
-| **08** | **Optimización y Big Data** | Índices (`CREATE INDEX`), análisis de planes de consulta (`EXPLAIN`). | Maestro DBA | Requiere Registro |
+| # | Expediente / Caso | Conceptos SQL Clave | Acceso |
+|---|---|---|---|
+| **01** | **El Enigma de la Librería Fantasma** | `SELECT`, columnas, `WHERE`, `AND`, `ORDER BY` | **Demo Pública** |
+| **02** | **La Fuga de Métricas en el Streaming** | `COUNT`, `SUM`, `GROUP BY`, `HAVING` | Usuario Registrado |
+| **03** | **El Vínculo Perdido del E-Commerce** | `INNER JOIN`, `LEFT JOIN`, valores `NULL` | Usuario Registrado |
+| **04** | **La Auditoría del Inventario en Quiebra** | **DML:** `INSERT INTO`, `UPDATE ... WHERE`, `DELETE ... WHERE` | Usuario Registrado |
+| **05** | **La Red Social en Escala** | **DDL:** `CREATE DATABASE` (guía), `CREATE TABLE`, tipos de datos, `ALTER TABLE`, `CHECK`, `FOREIGN KEY` | Usuario Registrado |
+| **06** | **El Organigrama Corporativo Secreto** | Subconsultas escalares y CTEs (`WITH ... AS`) | Usuario Registrado |
+| **07** | **El Fraude en la Bolsa de Valores** | Window Functions: `ROW_NUMBER() OVER(PARTITION BY ...)`, `LAG()` | Usuario Registrado |
+| **08** | **Optimización Forense de Big Data** | Lógica condicional `CASE WHEN` e índices (`CREATE INDEX`) | Usuario Registrado |
+| **09** | **El Historial Perdido del Hospital Central** | Texto, nulos y fechas: `LIKE`, `COALESCE`, `BETWEEN`, `IN` | Usuario Registrado |
+| **10** | **Crisis en el Puerto de Carga Global** | Conjuntos (`UNION ALL`) y tablas virtuales (`CREATE VIEW`) | Usuario Registrado |
+| **11** | **Arquitecto de la Fintech NovaBank** | Diseño de BD desde cero: `UNIQUE`, `CHECK`, `FOREIGN KEY`, relaciones 1:N + `JOIN`, `DROP TABLE IF EXISTS` | Usuario Registrado |
+| **12** | **El Ataque al Banco Central (ACID)** | **TCL:** `BEGIN TRANSACTION`, `COMMIT` y auditoría maestra (`JOIN + GROUP BY + HAVING + ORDER BY + LIMIT`) | Usuario Registrado |
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS, Lucide Icons, Canvas Confetti.
-- **Editor de Código:** CodeMirror 6 (`@uiw/react-codemirror`, `@codemirror/lang-sql`).
-- **Motor SQL Interactivo:** SQLite WebAssembly (`sql.js`) ejecutado en memoria en el navegador.
+- **Editor de Código:** CodeMirror 6 (`@uiw/react-codemirror`, `@codemirror/lang-sql`) con auto-mayúsculas SQL en vivo.
+- **Motor SQL Interactivo:** SQLite WebAssembly (`sql.js`) en memoria con validación aislada para DDL/DML.
 - **Gestión de Estado:** Zustand con respaldo persistente en `localStorage`.
 - **Backend Local:** PHP 8+ (PDO) + MySQL 8+ / MariaDB.
 - **Servidor Web Local:** Apache (Laragon con `.htaccess` y soporte de VirtualHost `http://web-sql.test/`).
@@ -63,7 +76,6 @@
 
 ## 💻 Requisitos Previos
 
-Asegúrate de contar con las siguientes herramientas instaladas en tu equipo:
 1. **Laragon** (recomendado en Windows) con **Apache**, **PHP 8.1+** y **MySQL 8+** (o XAMPP / WampServer).
 2. **Node.js** (versión 18.x o superior) y **npm**.
 3. **Git**.
@@ -72,101 +84,24 @@ Asegúrate de contar con las siguientes herramientas instaladas en tu equipo:
 
 ## 🚀 Guía de Instalación y Puesta en Marcha en Local
 
-### Paso 1: Ubicación del Proyecto en Laragon
-Para que Apache y PHP funcionen de forma nativa, clona o copia el proyecto directamente dentro de la carpeta `www` de Laragon:
-
+### Paso 1: Clonar dentro de Laragon
 ```bash
 cd C:\laragon\www
 git clone https://github.com/BlackCat235/Web-SQL.git
 cd Web-SQL
 ```
 
-*(Si utilizas otra ruta, asegúrate de configurar el VirtualHost correspondiente en tu servidor Apache).*
+### Paso 2: Iniciar Servicios en Laragon
+1. Abre **Laragon** y pulsa **"Iniciar todo"** para encender **Apache** y **MySQL**.
+2. La base de datos `sqlab_es` y sus tablas se aprovisionan **automáticamente** al primer acceso vía `api/config.php`.
 
----
-
-### Paso 2: Iniciar los Servicios en Laragon
-1. Abre **Laragon**.
-2. Haz clic en el botón **"Iniciar todo"** (Start All) para encender **Apache** y **MySQL**.
-3. Verifica que MySQL esté escuchando en el puerto estándar `3306` con usuario `root` y sin contraseña (configuración por defecto de Laragon).
-
----
-
-### Paso 3: Migración y Aprovisionamiento de la Base de Datos
-
-> [!TIP]
-> **¡La migración es 100% automática!**  
-> No necesitas crear la base de datos ni importar archivos manualmente. Cuando abras la aplicación o realices el primer registro, el script `api/config.php` creará automáticamente:
-> - La base de datos: `sqlab_es`
-> - La tabla `usuarios` (con almacenamiento seguro de contraseñas mediante `password_hash` BCRYPT).
-> - La tabla `historial_progreso` (con claves foráneas y seguimiento de XP).
-
-#### *(Opcional)* Esquema SQL Manual:
-Si prefieres verificar o ejecutar la estructura manualmente desde **HeidiSQL** o **phpMyAdmin**, este es el esquema DDL:
-
-```sql
-CREATE DATABASE IF NOT EXISTS `sqlab_es` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `sqlab_es`;
-
--- Tabla de Usuarios y Gamificación
-CREATE TABLE IF NOT EXISTS `usuarios` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `username` VARCHAR(60) NOT NULL UNIQUE,
-    `password_hash` VARCHAR(255) NULL,
-    `xp` INT NOT NULL DEFAULT 0,
-    `streak_days` INT NOT NULL DEFAULT 1,
-    `badges_count` INT NOT NULL DEFAULT 0,
-    `last_active_at` DATETIME NOT NULL,
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX (`xp` DESC)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Tabla de Historial de Retos Resueltos
-CREATE TABLE IF NOT EXISTS `historial_progreso` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `usuario_id` INT NOT NULL,
-    `challenge_id` VARCHAR(50) NOT NULL,
-    `xp_earned` INT NOT NULL,
-    `used_hints` TINYINT(1) NOT NULL DEFAULT 0,
-    `completed_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (`usuario_id`) REFERENCES `usuarios`(`id`) ON DELETE CASCADE,
-    INDEX (`usuario_id`, `challenge_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
-
----
-
-### Paso 4: Instalar Dependencias de Node.js
-
-Dentro de la carpeta del proyecto, ejecuta:
-
+### Paso 3: Instalar Dependencias y Ejecutar
 ```bash
 npm install
-```
-
----
-
-### Paso 5: Opciones de Ejecución
-
-Tienes dos alternativas para usar SQLab ES en tu máquina:
-
-#### Opción A: Modo Desarrollo con Vite (Recomendada para programar)
-```bash
 npm run dev
 ```
-* Accede en tu navegador a: **`http://localhost:5173/`**
-* Vite incluye un proxy configurado en `vite.config.ts` que redirige automáticamente todas las peticiones a `/api` hacia `http://localhost/Web-SQL/api/`.
-
-#### Opción B: Modo Compilado servido por Apache en Laragon
-1. Compila la aplicación:
-   ```bash
-   npm run build
-   ```
-2. Accede directamente a través del servidor web de Laragon:
-   * **URL VirtualHost:** `http://web-sql.test/`
-   * **O bien:** `http://localhost/Web-SQL/`
-3. El archivo `.htaccess` incluido en la raíz se encarga de enrutar las peticiones web a `dist/index.html` y las llamadas de `/api` a los scripts PHP correspondientes.
+- **Modo Desarrollo:** `http://localhost:5173/` (proxy automático hacia `/api`).
+- **Modo Compilado (Apache/Laragon):** ejecuta `npm run build` y accede en `http://web-sql.test/` o `http://localhost/Web-SQL/`.
 
 ---
 

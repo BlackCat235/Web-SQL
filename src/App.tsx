@@ -14,6 +14,13 @@ import { BadgeCollectionModal } from './components/BadgeCollectionModal';
 import { AuthModal } from './components/AuthModal';
 import { CaseCompletedModal } from './components/CaseCompletedModal';
 import { SmartHelpModal } from './components/SmartHelpModal';
+import { ModeSelectorBar } from './components/ModeSelectorBar';
+import { SqlIntroModal } from './components/SqlIntroModal';
+import { SolutionRevealModal } from './components/SolutionRevealModal';
+import { CaseModeModal } from './components/CaseModeModal';
+import { ResetProgressModal } from './components/ResetProgressModal';
+import { FinalExamModal } from './components/FinalExamModal';
+import { XpToastNotification, type XpToastData } from './components/XpToastNotification';
 
 import { LESSON_MODULES } from './data/modules';
 import { sqlEngine } from './engine/sqlEngine';
@@ -26,11 +33,22 @@ export const App: React.FC = () => {
     currentModuleId,
     currentChallengeId,
     setCurrentChallenge,
-    userQueries,
     saveUserQuery,
     completeChallenge,
-    checkStreak
+    checkStreak,
+    activeMode,
+    setActiveMode,
+    caseModes,
+    setCaseMode,
+    unlockBadge,
+    completedChallenges,
+    isGuest
   } = useGameStore();
+
+  const allChallengesCompleted = LESSON_MODULES.every(m =>
+    m.challenges.every(c => !!completedChallenges[c.id])
+  );
+  const canAccessDiploma = !isGuest && allChallengesCompleted;
 
   // Control de Vistas persistente (F5 no te devuelve a inicio si estabas en campus)
   const [currentView, setCurrentView] = useState<'inicio' | 'campus' | 'politicas' | 'terminos'>(() => {
@@ -67,6 +85,23 @@ export const App: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isCaseCompletedModalOpen, setIsCaseCompletedModalOpen] = useState<boolean>(false);
   const [isSmartHelpModalOpen, setIsSmartHelpModalOpen] = useState<boolean>(false);
+  const [isIntroModalOpen, setIsIntroModalOpen] = useState<boolean>(false);
+  const [isSolutionModalOpen, setIsSolutionModalOpen] = useState<boolean>(false);
+  const [isCaseModeModalOpen, setIsCaseModeModalOpen] = useState<boolean>(false);
+  const [isResetProgressModalOpen, setIsResetProgressModalOpen] = useState<boolean>(false);
+  const [isFinalExamModalOpen, setIsFinalExamModalOpen] = useState<boolean>(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const [usedSolutionInCurrentChallenge, setUsedSolutionInCurrentChallenge] = useState<boolean>(false);
+  const [toasts, setToasts] = useState<XpToastData[]>([]);
+
+  const addToast = (type: XpToastData['type'], message: string, amountText?: string) => {
+    const id = Math.random().toString(36).substring(2, 9);
+    setToasts((prev) => [...prev, { id, type, message, amountText }]);
+  };
+
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
 
   // Contador de intentos fallidos en el reto actual y revelación forzada de sintaxis
   const [failedAttempts, setFailedAttempts] = useState<number>(0);
@@ -93,17 +128,26 @@ export const App: React.FC = () => {
     setupModuleSchema(currentModule.schemaSql);
   }, [currentModule.id, currentModule.schemaSql, setupModuleSchema]);
 
+  // Sincronizar el modo de juego guardado para este caso
   useEffect(() => {
-    const saved = userQueries[currentChallenge.id];
+    const savedMode = caseModes[currentModule.id];
+    if (savedMode) {
+      setActiveMode(savedMode);
+    }
+  }, [currentModule.id, caseModes, setActiveMode]);
+
+  useEffect(() => {
+    const saved = useGameStore.getState().userQueries[currentChallenge.id];
     setEditorCode(saved !== undefined ? saved : currentChallenge.initialQuery || '');
     setQueryResult(null);
     setQueryError(null);
     setValidation(null);
     setUsedHintsInCurrentChallenge(false);
+    setUsedSolutionInCurrentChallenge(false);
     setFailedAttempts(0);
     setForceRevealSyntax(false);
     setIsSmartHelpModalOpen(false);
-  }, [currentChallenge.id, currentChallenge.initialQuery, userQueries]);
+  }, [currentChallenge.id, currentChallenge.initialQuery]);
 
   // Scroll al tope al cambiar de vista y persistencia en localStorage
   const handleNavigate = (view: 'inicio' | 'campus' | 'politicas' | 'terminos') => {
@@ -126,12 +170,19 @@ export const App: React.FC = () => {
     saveUserQuery(currentChallenge.id, editorCode);
 
     try {
+      // 0. Reiniciar la BD al esquema limpio del módulo para permitir reintentos limpios en retos DDL/DML
+      await sqlEngine.resetDatabase();
+
       // 1. Ejecutar query del usuario en SQLite WASM
       const userRes = await sqlEngine.runQuery(editorCode);
       setQueryResult(userRes);
 
-      // 2. Ejecutar query canónica para comparar
-      const canonicalRes = await sqlEngine.runQuery(currentChallenge.canonicalQuery);
+      // Refrescar el visor de Esquema BD para reflejar cambios DDL/DML recién ejecutados
+      const updatedTables = await sqlEngine.getSchema();
+      setTables(updatedTables);
+
+      // 2. Ejecutar query canónica en entorno aislado limpio para comparar sin conflictos
+      const canonicalRes = await sqlEngine.runCanonicalQuery(currentChallenge.canonicalQuery);
 
       // 3. Validar resultados con el Diff Engine
       const valResult = sqlEngine.validate(userRes, canonicalRes, editorCode, {
@@ -144,15 +195,38 @@ export const App: React.FC = () => {
       if (valResult.success) {
         setFailedAttempts(0);
 
-        // Disparar confeti
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
+        const isAlreadyDone = !!completedChallenges[currentChallenge.id];
 
-        // Registrar progreso y XP en Zustand
-        completeChallenge(currentChallenge.id, currentChallenge.xpReward, usedHintsInCurrentChallenge);
+        if (!isAlreadyDone) {
+          // Registrar progreso y XP en Zustand (Cálculo protegido contra duplicación)
+          const { earnedXp, newBadges } = completeChallenge(
+            currentChallenge.id,
+            currentChallenge.xpReward,
+            usedHintsInCurrentChallenge,
+            usedSolutionInCurrentChallenge
+          );
+
+          // Disparar confeti SOLO si es la primera vez que se resuelve
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+
+          // Si es modo extremo y la latencia fue <= 10ms, otorgar medalla
+          if (activeMode === 'extremo' && userRes.executionTimeMs <= 10) {
+            unlockBadge('extreme_optimizer');
+          }
+
+          addToast('earned', '¡Misión cumplida! Has resuelto la pista.', `+${earnedXp} XP`);
+          if (newBadges.length > 0) {
+            const badgeNames = newBadges.map(b => `${b.icon} ${b.name}`).join(', ');
+            addToast('earned', `¡Nueva medalla desbloqueada: ${badgeNames}!`, '🏅 MEDALLA');
+          }
+        } else {
+          // Si ya estaba resuelto, informar sin inflar XP ni confeti repetido
+          addToast('already_done', 'Pista verificada correctamente. Reto ya completado previamente.', '+0 XP');
+        }
 
         // Si es la última pista del caso, abrir modal de caso completado tras breve pausa
         const isLastChallengeOfModule = currentChallenge.id === currentModule.challenges[currentModule.challenges.length - 1].id;
@@ -162,10 +236,10 @@ export const App: React.FC = () => {
           }, 700);
         }
       } else {
-        // Incrementar intentos fallidos y ofrecer ayuda al 2do intento
+        // Incrementar intentos fallidos y ofrecer ayuda al 2do intento si no está en modo solitario
         const nextFailures = failedAttempts + 1;
         setFailedAttempts(nextFailures);
-        if (nextFailures === 2 || nextFailures === 4) {
+        if ((nextFailures === 2 || nextFailures === 4) && activeMode !== 'solitario') {
           setTimeout(() => {
             setIsSmartHelpModalOpen(true);
           }, 500);
@@ -180,7 +254,7 @@ export const App: React.FC = () => {
       setQueryError(err.message || 'Error al ejecutar la consulta.');
       const nextFailures = failedAttempts + 1;
       setFailedAttempts(nextFailures);
-      if (nextFailures === 2 || nextFailures === 4) {
+      if ((nextFailures === 2 || nextFailures === 4) && activeMode !== 'solitario') {
         setTimeout(() => {
           setIsSmartHelpModalOpen(true);
         }, 500);
@@ -193,7 +267,11 @@ export const App: React.FC = () => {
   // Restablecer código
   const handleReset = async () => {
     await sqlEngine.resetDatabase();
-    setEditorCode(currentChallenge.initialQuery || '');
+    const schemaTables = await sqlEngine.getSchema();
+    setTables(schemaTables);
+    const initQuery = currentChallenge.initialQuery || '';
+    setEditorCode(initQuery);
+    saveUserQuery(currentChallenge.id, initQuery);
     setQueryResult(null);
     setQueryError(null);
     setValidation(null);
@@ -226,6 +304,9 @@ export const App: React.FC = () => {
         onOpenBadges={() => setIsBadgesModalOpen(true)}
         onOpenSchema={() => setIsSchemaModalOpen(true)}
         onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenIntro={() => setIsIntroModalOpen(true)}
+        onOpenResetProgress={() => setIsResetProgressModalOpen(true)}
+        onOpenFinalExam={canAccessDiploma ? () => setIsFinalExamModalOpen(true) : undefined}
       />
 
       {/* VISTA 1: LANDING PAGE PÚBLICA */}
@@ -234,6 +315,8 @@ export const App: React.FC = () => {
           onStartLearning={() => handleNavigate('campus')}
           onOpenAuth={() => setIsAuthModalOpen(true)}
           onOpenBadges={() => setIsBadgesModalOpen(true)}
+          onOpenIntro={() => setIsIntroModalOpen(true)}
+          onOpenFinalExam={canAccessDiploma ? () => setIsFinalExamModalOpen(true) : undefined}
         />
       )}
 
@@ -248,6 +331,8 @@ export const App: React.FC = () => {
               setMobileTab('editor');
             }}
             onOpenNextCase={() => setIsCaseCompletedModalOpen(true)}
+            onToggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            isSidebarCollapsed={isSidebarCollapsed}
           />
 
           {/* Pestañas de Navegación Rápida para Móviles en el Campus */}
@@ -283,63 +368,93 @@ export const App: React.FC = () => {
           </div>
 
           {/* Área de Trabajo Principal del Campus */}
-          <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Columna Izquierda: Teoría, Misión y Pistas */}
-            <section
-              className={`lg:col-span-4 h-full min-h-[420px] ${
-                mobileTab === 'case' ? 'block' : 'hidden lg:block'
-              }`}
-            >
-              <ChallengeSidebar
-                module={currentModule}
-                challenge={currentChallenge}
-                allModules={LESSON_MODULES}
-                onSelectModule={(modId) => {
-                  const m = LESSON_MODULES.find(x => x.id === modId);
-                  if (m) setCurrentChallenge(m.id, m.challenges[0].id);
-                }}
-                onHintRevealed={() => setUsedHintsInCurrentChallenge(true)}
-                onRequireAuth={() => setIsAuthModalOpen(true)}
-                forceRevealSyntax={forceRevealSyntax}
-              />
-            </section>
+          <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+            {/* Selector de Modo de Juego y Temporizador (v2.0) */}
+            <ModeSelectorBar
+              challengeId={currentChallenge.id}
+              moduleId={currentModule.id}
+              timeLimitSeconds={currentChallenge.timeLimitSeconds || 60}
+              isCompleted={!!completedChallenges[currentChallenge.id]}
+              onRequireAuth={() => setIsAuthModalOpen(true)}
+              onOpenCaseModeModal={() => setIsCaseModeModalOpen(true)}
+            />
 
-            {/* Columna Derecha: Editor y Tabla de Resultados */}
-            <section
-              className={`lg:col-span-8 flex flex-col gap-4 ${
-                mobileTab !== 'case' ? 'flex' : 'hidden lg:flex'
-              }`}
-            >
-              {/* Editor SQL */}
-              <div
-                className={`min-h-[260px] sm:min-h-[300px] flex-1 ${
-                  mobileTab === 'editor' ? 'block' : 'hidden lg:block'
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+              {/* Columna Izquierda: Teoría, Misión y Pistas */}
+              <section
+                className={`h-full min-h-[420px] ${
+                  isSidebarCollapsed
+                    ? mobileTab === 'case'
+                      ? 'block lg:hidden'
+                      : 'hidden'
+                    : mobileTab === 'case'
+                    ? 'block lg:col-span-4'
+                    : 'hidden lg:block lg:col-span-4'
                 }`}
               >
-                <SqlEditor
-                  code={editorCode}
-                  onChange={(val) => setEditorCode(val)}
-                  onExecute={handleExecuteQuery}
-                  onReset={handleReset}
-                  isLoading={isLoading}
+                <ChallengeSidebar
+                  module={currentModule}
+                  challenge={currentChallenge}
+                  allModules={LESSON_MODULES}
+                  onSelectModule={(modId) => {
+                    const m = LESSON_MODULES.find(x => x.id === modId);
+                    if (m) setCurrentChallenge(m.id, m.challenges[0].id);
+                  }}
+                  onHintRevealed={() => {
+                    if (!usedHintsInCurrentChallenge) {
+                      setUsedHintsInCurrentChallenge(true);
+                      addToast('hint_penalty', 'Pista consultada: Bono por resolver sin pistas perdido', '-25 XP Bono');
+                    }
+                  }}
+                  onRequireAuth={() => setIsAuthModalOpen(true)}
+                  forceRevealSyntax={forceRevealSyntax}
+                  onOpenSolutionModal={() => setIsSolutionModalOpen(true)}
                 />
-              </div>
+              </section>
 
-              {/* Tabla de Resultados */}
-              <div
-                className={`min-h-[240px] sm:min-h-[280px] flex-1 ${
-                  mobileTab === 'results' ? 'block' : 'hidden lg:block'
+              {/* Columna Derecha: Editor y Tabla de Resultados */}
+              <section
+                className={`flex flex-col gap-4 ${
+                  isSidebarCollapsed ? 'lg:col-span-12' : 'lg:col-span-8'
+                } ${
+                  mobileTab !== 'case' ? 'flex' : 'hidden lg:flex'
                 }`}
               >
-                <ResultTable
-                  result={queryResult}
-                  error={queryError}
-                  validation={validation}
-                  onNextChallenge={handleNextChallenge}
-                  hasNextChallenge={hasNextChallenge()}
-                />
-              </div>
-            </section>
+                {/* Editor SQL */}
+                <div
+                  className={`min-h-[260px] sm:min-h-[300px] flex-1 ${
+                    mobileTab === 'editor' ? 'block' : 'hidden lg:block'
+                  }`}
+                >
+                  <SqlEditor
+                    code={editorCode}
+                    onChange={(val) => setEditorCode(val)}
+                    onExecute={handleExecuteQuery}
+                    onReset={handleReset}
+                    onClear={() => {
+                      setEditorCode('');
+                      saveUserQuery(currentChallenge.id, '');
+                    }}
+                    isLoading={isLoading}
+                  />
+                </div>
+
+                {/* Tabla de Resultados */}
+                <div
+                  className={`min-h-[240px] sm:min-h-[280px] flex-1 ${
+                    mobileTab === 'results' ? 'block' : 'hidden lg:block'
+                  }`}
+                >
+                  <ResultTable
+                    result={queryResult}
+                    error={queryError}
+                    validation={validation}
+                    onNextChallenge={handleNextChallenge}
+                    hasNextChallenge={hasNextChallenge()}
+                  />
+                </div>
+              </section>
+            </div>
           </main>
         </>
       )}
@@ -389,6 +504,7 @@ export const App: React.FC = () => {
           }
         }}
         onRequireAuth={() => setIsAuthModalOpen(true)}
+        onOpenFinalExam={() => setIsFinalExamModalOpen(true)}
       />
 
       <SmartHelpModal
@@ -401,7 +517,52 @@ export const App: React.FC = () => {
             setMobileTab('case');
           }
         }}
+        onOpenSolution={() => setIsSolutionModalOpen(true)}
       />
+
+      <SolutionRevealModal
+        isOpen={isSolutionModalOpen}
+        onClose={() => setIsSolutionModalOpen(false)}
+        challenge={currentChallenge}
+        onApplySolution={(canonical) => {
+          setUsedSolutionInCurrentChallenge(true);
+          setEditorCode(canonical);
+          addToast('solution_penalty', 'Solución oficial cargada en el editor (-70% XP)', '-70% XP');
+        }}
+      />
+
+      <SqlIntroModal
+        isOpen={isIntroModalOpen}
+        onClose={() => setIsIntroModalOpen(false)}
+        onStartCampus={() => handleNavigate('campus')}
+      />
+
+      <CaseModeModal
+        isOpen={isCaseModeModalOpen}
+        onClose={() => setIsCaseModeModalOpen(false)}
+        module={currentModule}
+        onSelectMode={(mode) => {
+          setCaseMode(currentModule.id, mode);
+          addToast('earned', `Modo guardado para ${currentModule.caseName}`, `Modo: ${mode.toUpperCase()}`);
+        }}
+        onRequireAuth={() => setIsAuthModalOpen(true)}
+      />
+
+      <ResetProgressModal
+        isOpen={isResetProgressModalOpen}
+        onClose={() => setIsResetProgressModalOpen(false)}
+        onSuccess={() => {
+          addToast('earned', 'Cuenta reiniciada a 0 XP. ¡Empieza tu nueva carrera!', '0 XP');
+        }}
+      />
+
+      <FinalExamModal
+        isOpen={isFinalExamModalOpen}
+        onClose={() => setIsFinalExamModalOpen(false)}
+      />
+
+      {/* Sistema de Notificaciones Flotantes de Puntos y Penalizaciones */}
+      <XpToastNotification toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

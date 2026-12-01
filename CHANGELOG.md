@@ -4,6 +4,30 @@ Todos los cambios notables de **SQLab ES** se documentan en este archivo siguien
 
 ---
 
+## [v3.0.0] — 2026-12-01
+
+### ✨ Agregado
+- **Currículo 100% SQL (12 Casos Reales / 32 Pistas verificadas en SQLite WASM):**
+  - **Caso #05 ampliado:** Teoría completa de `CREATE DATABASE`, tipos de datos y nueva pista de `FOREIGN KEY` y `CHECK`.
+  - **Caso #09:** *El Historial Perdido del Hospital Central* (`LIKE`, `COALESCE`, `BETWEEN`, `IN`).
+  - **Caso #10:** *Crisis en el Puerto de Carga Global* (`UNION ALL`, `CREATE VIEW`).
+  - **Caso #11:** *Arquitecto de la Fintech NovaBank* (Diseño de BD desde cero, tipos de datos, `UNIQUE`, `CHECK`, `FOREIGN KEY`, relación 1:N con `JOIN` y `DROP TABLE IF EXISTS`).
+  - **Caso #12:** *El Ataque al Banco Central (ACID)* (`BEGIN TRANSACTION`, `COMMIT` y auditoría integral `JOIN + GROUP BY + HAVING + ORDER BY + LIMIT`).
+- **Visor de Esquema BD con Datos Completos (`SchemaViewerModal`):** Muestra estructura de columnas, `PK`, `NOT NULL`, código `CREATE TABLE` desplegable y todos los registros reales de cada tabla con selector `Todo / Datos / Estructura`.
+- **Motor SQL Aislado (`sqlEngine.runCanonicalQuery`):** Validación en BD temporal limpia para retos DDL/DML multi-sentencia con actualización en vivo del Esquema BD.
+- **8 Niveles de Rango** (hasta 4,200 XP) y **30 Medallas Reales** con disparadores automáticos en `useGameStore` y notificación toast al desbloquearlas.
+- **Nueva pestaña en Manual SQL (`SqlIntroModal`):** `4. Crear BD, Tablas y Tipos` explicando DDL y tipos de datos SQL.
+- Notas de versión detalladas en [`docs/RELEASE_v2.0.0.md`](docs/RELEASE_v2.0.0.md) y [`docs/RELEASE_v3.0.0.md`](docs/RELEASE_v3.0.0.md).
+
+### 🐛 Corregido
+- **Ranking (`AuthModal`):** Eliminados mensajes técnicos explícitos de infraestructura (`MySQL en Laragon / sqlab_es`) y eliminados usuarios hardcodeados que parpadeaban antes de cargar el servidor.
+- **Header (`Header`):** Clic en el nombre de usuario registrado ahora abre el Perfil & Ranking en lugar del modal de Reinicio.
+- **Layout Colapsable (`App`):** Corregido el conflicto Tailwind (`hidden` vs `lg:block`) al pulsar `◀ Ocultar Caso` para que el editor ocupe el 100% del ancho.
+- **Visibilidad del Diploma:** Oculto en la Vista de Inicio pública; solo se desbloquea para usuarios registrados que completen el 100% de los 12 casos.
+- **Modal de Caso Completado (`CaseCompletedModal`):** Contador dinámico de medallas (`ALL_BADGES.length`) y acceso directo al Examen Final al cerrar el Caso #12.
+
+---
+
 ## [v2.0.0] — 2026-11-30
 
 ### ✨ Agregado

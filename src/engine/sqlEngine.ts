@@ -120,13 +120,55 @@ class SqlEngine {
       };
     }
 
-    const firstSet = rawResults[0];
+    // Tomar el último result set para soportar scripts multi-sentencia (ej. CREATE/INSERT/UPDATE + SELECT)
+    const lastSet = rawResults[rawResults.length - 1];
     return {
-      columns: firstSet.columns,
-      values: firstSet.values,
-      rowCount: firstSet.values.length,
+      columns: lastSet.columns,
+      values: lastSet.values,
+      rowCount: lastSet.values.length,
       executionTimeMs
     };
+  }
+
+  /**
+   * Ejecuta una consulta canónica en una base de datos temporal limpia
+   * a partir del esquema original del módulo, evitando conflictos en retos DDL/DML.
+   */
+  public async runCanonicalQuery(canonicalSql: string): Promise<QueryResult> {
+    await this.init();
+    if (!this.SQL) {
+      throw new Error('Motor SQL no inicializado.');
+    }
+
+    const tempDb = new this.SQL.Database();
+    try {
+      if (this.currentSchemaSql.trim()) {
+        tempDb.run(this.currentSchemaSql);
+      }
+      const startTime = performance.now();
+      const rawResults = tempDb.exec(canonicalSql);
+      const endTime = performance.now();
+      const executionTimeMs = Math.round((endTime - startTime) * 100) / 100;
+
+      if (rawResults.length === 0) {
+        return {
+          columns: [],
+          values: [],
+          rowCount: 0,
+          executionTimeMs
+        };
+      }
+
+      const lastSet = rawResults[rawResults.length - 1];
+      return {
+        columns: lastSet.columns,
+        values: lastSet.values,
+        rowCount: lastSet.values.length,
+        executionTimeMs
+      };
+    } finally {
+      try { tempDb.close(); } catch {}
+    }
   }
 
   public async resetDatabase(): Promise<void> {
@@ -165,10 +207,21 @@ class SqlEngine {
         }
 
         let rowCount = 0;
+        let previewRows: { columns: string[]; values: any[][] } = {
+          columns: columns.map(c => c.name),
+          values: []
+        };
         try {
           const countRes = this.db.exec(`SELECT COUNT(*) FROM "${tableName}";`);
           if (countRes.length > 0 && countRes[0].values.length > 0) {
             rowCount = Number(countRes[0].values[0][0]);
+          }
+          const dataRes = this.db.exec(`SELECT * FROM "${tableName}" LIMIT 100;`);
+          if (dataRes.length > 0) {
+            previewRows = {
+              columns: dataRes[0].columns,
+              values: dataRes[0].values
+            };
           }
         } catch {
           rowCount = 0;
@@ -178,7 +231,8 @@ class SqlEngine {
           name: tableName,
           sql: createSql,
           columns,
-          rowCount
+          rowCount,
+          rows: previewRows
         });
       }
     }
