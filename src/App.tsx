@@ -20,6 +20,7 @@ import { SolutionRevealModal } from './components/SolutionRevealModal';
 import { CaseModeModal } from './components/CaseModeModal';
 import { ResetProgressModal } from './components/ResetProgressModal';
 import { FinalExamModal } from './components/FinalExamModal';
+import { AuthorNoteModal } from './components/AuthorNoteModal';
 import { XpToastNotification, type XpToastData } from './components/XpToastNotification';
 
 import { LESSON_MODULES } from './data/modules';
@@ -90,6 +91,7 @@ export const App: React.FC = () => {
   const [isCaseModeModalOpen, setIsCaseModeModalOpen] = useState<boolean>(false);
   const [isResetProgressModalOpen, setIsResetProgressModalOpen] = useState<boolean>(false);
   const [isFinalExamModalOpen, setIsFinalExamModalOpen] = useState<boolean>(false);
+  const [isAuthorNoteOpen, setIsAuthorNoteOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [usedSolutionInCurrentChallenge, setUsedSolutionInCurrentChallenge] = useState<boolean>(false);
   const [toasts, setToasts] = useState<XpToastData[]>([]);
@@ -105,7 +107,8 @@ export const App: React.FC = () => {
     isSolutionModalOpen ||
     isCaseModeModalOpen ||
     isResetProgressModalOpen ||
-    isFinalExamModalOpen;
+    isFinalExamModalOpen ||
+    isAuthorNoteOpen;
 
   useEffect(() => {
     const html = document.documentElement;
@@ -505,6 +508,7 @@ export const App: React.FC = () => {
       <Footer
         onNavigate={handleNavigate}
         onOpenAuth={() => setIsAuthModalOpen(true)}
+        onHeartTrigger={() => setIsAuthorNoteOpen(true)}
       />
 
       {/* Modales Interactivos */}
@@ -593,6 +597,11 @@ export const App: React.FC = () => {
       <FinalExamModal
         isOpen={isFinalExamModalOpen}
         onClose={() => setIsFinalExamModalOpen(false)}
+      />
+
+      <AuthorNoteModal
+        isOpen={isAuthorNoteOpen}
+        onClose={() => setIsAuthorNoteOpen(false)}
       />
 
       {/* Sistema de Notificaciones Flotantes de Puntos y Penalizaciones */}

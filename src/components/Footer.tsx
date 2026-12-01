@@ -5,9 +5,10 @@ import { APP_VERSION } from '../constants/version';
 interface FooterProps {
   onNavigate: (view: 'inicio' | 'campus' | 'politicas' | 'terminos') => void;
   onOpenAuth: () => void;
+  onHeartTrigger?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth, onHeartTrigger }) => {
   return (
     <footer className="border-t-4 border-black bg-stone-900 text-stone-200 mt-auto">
       {/* Sección principal del Footer */}
@@ -148,7 +149,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth }) => {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="flex items-center justify-center gap-1">
             <span>Hecho con</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
+            <span
+              onClick={onHeartTrigger}
+              className="inline-flex items-center select-none cursor-default"
+            >
+              <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
+            </span>
             <span>para la comunidad hispanohablante. 100% Gratuito y Libre.</span>
           </p>
           <p className="text-stone-500 text-[11px]">
