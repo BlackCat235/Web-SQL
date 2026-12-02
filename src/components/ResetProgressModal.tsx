@@ -45,7 +45,7 @@ export const ResetProgressModal: React.FC<ResetProgressModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="neo-box bg-white border-4 border-black shadow-neo-lg w-full max-w-md overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
+      <div className="neo-box bg-white border-4 border-black shadow-neo-lg w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Cabecera */}
         <div className="bg-red-600 border-b-4 border-black p-3.5 flex items-center justify-between text-white">
           <div className="flex items-center gap-2">
@@ -71,7 +71,7 @@ export const ResetProgressModal: React.FC<ResetProgressModalProps> = ({
         </div>
 
         {/* Contenido */}
-        <div className="p-4 sm:p-5 space-y-4">
+        <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
           <div className="border-2 border-black bg-red-50 p-3.5 text-xs text-red-950 font-medium leading-relaxed shadow-neo-sm flex items-start gap-2.5">
             <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
             <div>

@@ -37,8 +37,8 @@ export const Header: React.FC<HeaderProps> = ({
   const { nextRank, xpNeeded, progressPercent } = getNextRank(xp);
 
   return (
-    <header className="border-b-4 border-black bg-white px-3 sm:px-4 py-2.5 sticky top-0 z-30 shadow-neo">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+    <header className="border-b-4 border-black bg-white px-3 sm:px-4 py-2 sm:py-2.5 md:sticky md:top-0 z-30 shadow-neo">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
         {/* Logo y Navegación Global */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
@@ -92,7 +92,7 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
               {xp > 0 && (
                 <span className="bg-black text-neo-yellow font-mono px-1.5 py-0.2 text-[10px] font-black ml-1">
-                  +{xp} XP acumulados
+                  +{xp} XP <span className="hidden sm:inline">acumulados</span>
                 </span>
               )}
             </div>
@@ -111,10 +111,13 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Rango y Nivel */}
             <div className="flex flex-col items-end">
               <div className="flex items-center gap-1">
-                <span className={`text-[11px] font-black px-2 py-0.5 border-2 border-black ${currentRank.badgeColor} shadow-neo-sm`}>
-                  Lvl {currentRank.level}: {currentRank.title}
+                <span
+                  className={`text-[11px] font-black px-2 py-0.5 border-2 border-black ${currentRank.badgeColor} shadow-neo-sm whitespace-nowrap`}
+                  title={`Nivel ${currentRank.level}: ${currentRank.title}`}
+                >
+                  Lvl {currentRank.level}<span className="hidden sm:inline">: {currentRank.title}</span>
                 </span>
-                <span className="text-[11px] font-mono font-bold bg-black text-neo-yellow px-1.5 py-0.5 border-2 border-black">
+                <span className="text-[11px] font-mono font-bold bg-black text-neo-yellow px-1.5 py-0.5 border-2 border-black whitespace-nowrap">
                   {xp} XP
                 </span>
               </div>

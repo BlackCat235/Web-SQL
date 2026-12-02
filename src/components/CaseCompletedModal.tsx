@@ -54,7 +54,7 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white border-4 border-black shadow-neo-lg w-full max-w-lg overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
+      <div className="bg-white border-4 border-black shadow-neo-lg w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Cabecera Celebratoria Neo-Brutalista */}
         <div className="bg-neo-yellow border-b-4 border-black p-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -80,7 +80,7 @@ export const CaseCompletedModal: React.FC<CaseCompletedModalProps> = ({
         </div>
 
         {/* Cuerpo del Modal */}
-        <div className="p-4 sm:p-5 space-y-4">
+        <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
           <div className="border-2 border-black bg-green-50 p-3.5 flex items-start gap-3 shadow-neo-sm">
             <CheckCircle2 className="w-6 h-6 text-green-700 shrink-0 mt-0.5" />
             <div>

@@ -41,7 +41,7 @@ export const SolutionRevealModal: React.FC<SolutionRevealModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white border-4 border-black shadow-neo-lg w-full max-w-lg overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
+      <div className="bg-white border-4 border-black shadow-neo-lg w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Cabecera */}
         <div className="bg-red-500 border-b-4 border-black p-3.5 flex items-center justify-between text-white">
           <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ export const SolutionRevealModal: React.FC<SolutionRevealModalProps> = ({
         </div>
 
         {/* Contenido */}
-        <div className="p-4 sm:p-5 space-y-4">
+        <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
           {!hasConfirmedPenalty ? (
             /* PANTALLA 1: ADVERTENCIA DE PENALIZACIÓN */
             <div className="space-y-3">

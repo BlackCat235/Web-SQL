@@ -212,11 +212,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="md:col-span-6 bg-stone-950 border-2 border-black p-3.5 font-mono text-xs text-left text-stone-200 flex flex-col justify-between">
             <div>
               <p className="text-stone-500 mb-1 text-[11px]">-- Consulta SQL ejecutada en tiempo real:</p>
-              <div className="p-2 bg-stone-900 border border-stone-800 text-neo-yellow font-bold text-xs sm:text-sm">
-                <code>{currentPreview.sql}</code>
+              <div className="p-2 bg-stone-900 border border-stone-800 text-neo-yellow font-bold text-xs sm:text-sm overflow-x-auto">
+                <code className="break-words">{currentPreview.sql}</code>
               </div>
             </div>
-            <div className="pt-3 flex items-center justify-between border-t border-stone-800 mt-3 text-[11px]">
+            <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-800 mt-3 text-[11px]">
               <span className="text-neo-green font-bold flex items-center gap-1 font-mono">
                 ✓ {currentPreview.rowCount} filas devueltas en {currentPreview.latency}
               </span>
@@ -243,7 +243,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <thead>
                 <tr className="bg-stone-100 border-b border-black">
                   {currentPreview.headers.map((h, i) => (
-                    <th key={i} className="p-1 font-black text-black border-r border-stone-300 last:border-r-0">
+                    <th key={i} className="p-1.5 font-black text-black border-r border-stone-300 last:border-r-0 whitespace-nowrap">
                       {h}
                     </th>
                   ))}
@@ -253,7 +253,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {currentPreview.previewRows.map((row, rIdx) => (
                   <tr key={rIdx} className="border-b border-stone-200 hover:bg-yellow-50">
                     {row.map((val, cIdx) => (
-                      <td key={cIdx} className="p-1 text-stone-800 border-r border-stone-200 last:border-r-0">
+                      <td key={cIdx} className="p-1.5 text-stone-800 border-r border-stone-200 last:border-r-0 whitespace-nowrap">
                         {val}
                       </td>
                     ))}

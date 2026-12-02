@@ -21,7 +21,7 @@ export const SmartHelpModal: React.FC<SmartHelpModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white border-4 border-black shadow-neo-lg w-full max-w-md overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
+      <div className="bg-white border-4 border-black shadow-neo-lg w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Cabecera Neo-Brutalista */}
         <div className="bg-neo-cyan border-b-4 border-black p-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -47,7 +47,7 @@ export const SmartHelpModal: React.FC<SmartHelpModalProps> = ({
         </div>
 
         {/* Contenido */}
-        <div className="p-4 space-y-3">
+        <div className="p-4 overflow-y-auto overscroll-contain space-y-3">
           <div className="border-2 border-black bg-yellow-50 p-3 text-xs text-stone-800 font-medium leading-relaxed">
             Hemos notado que has realizado <strong>varios intentos seguidos</strong> en esta pista sin llegar al resultado exacto.
             <div className="mt-2 font-bold text-black flex items-center gap-1.5">

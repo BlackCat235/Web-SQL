@@ -105,15 +105,15 @@ export const ModeSelectorBar: React.FC<ModeSelectorBarProps> = ({
     <div className="bg-white border-2 border-black shadow-neo-sm p-2.5 sm:p-3 mb-3">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         {/* Selector de Modos */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <span className="text-[10px] sm:text-xs font-black uppercase text-stone-500 mr-1 hidden sm:inline">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap w-full sm:w-auto pb-1 sm:pb-0">
+          <span className="text-[10px] sm:text-xs font-black uppercase text-stone-500 mr-1 hidden sm:inline shrink-0">
             Modo:
           </span>
 
           {/* 1. Clásico */}
           <button
             onClick={() => handleSelectMode('clasico')}
-            className={`px-2.5 py-1 text-xs font-black uppercase transition-transform active:translate-y-0.5 border-2 border-black ${
+            className={`shrink-0 px-2.5 py-1 text-xs font-black uppercase transition-transform active:translate-y-0.5 border-2 border-black whitespace-nowrap ${
               activeMode === 'clasico'
                 ? 'bg-neo-yellow text-black shadow-neo-sm'
                 : 'bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -125,7 +125,7 @@ export const ModeSelectorBar: React.FC<ModeSelectorBarProps> = ({
           {/* 2. Contrarreloj */}
           <button
             onClick={() => handleSelectMode('contrarreloj')}
-            className={`px-2.5 py-1 text-xs font-black uppercase flex items-center gap-1.5 transition-transform active:translate-y-0.5 border-2 border-black ${
+            className={`shrink-0 px-2.5 py-1 text-xs font-black uppercase flex items-center gap-1.5 transition-transform active:translate-y-0.5 border-2 border-black whitespace-nowrap ${
               activeMode === 'contrarreloj'
                 ? 'bg-neo-cyan text-black shadow-neo-sm'
                 : 'bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -143,7 +143,7 @@ export const ModeSelectorBar: React.FC<ModeSelectorBarProps> = ({
           {/* 3. Detective Solitario */}
           <button
             onClick={() => handleSelectMode('solitario')}
-            className={`px-2.5 py-1 text-xs font-black uppercase flex items-center gap-1.5 transition-transform active:translate-y-0.5 border-2 border-black ${
+            className={`shrink-0 px-2.5 py-1 text-xs font-black uppercase flex items-center gap-1.5 transition-transform active:translate-y-0.5 border-2 border-black whitespace-nowrap ${
               activeMode === 'solitario'
                 ? 'bg-purple-200 text-purple-950 shadow-neo-sm'
                 : 'bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -161,7 +161,7 @@ export const ModeSelectorBar: React.FC<ModeSelectorBarProps> = ({
           {/* 4. Casos Extremos */}
           <button
             onClick={() => handleSelectMode('extremo')}
-            className={`px-2.5 py-1 text-xs font-black uppercase flex items-center gap-1.5 transition-transform active:translate-y-0.5 border-2 border-black ${
+            className={`shrink-0 px-2.5 py-1 text-xs font-black uppercase flex items-center gap-1.5 transition-transform active:translate-y-0.5 border-2 border-black whitespace-nowrap ${
               activeMode === 'extremo'
                 ? 'bg-red-200 text-red-950 shadow-neo-sm'
                 : 'bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -179,7 +179,7 @@ export const ModeSelectorBar: React.FC<ModeSelectorBarProps> = ({
           {onOpenCaseModeModal && (
             <button
               onClick={onOpenCaseModeModal}
-              className="px-2 py-1 text-xs font-black uppercase bg-stone-100 hover:bg-stone-200 border-2 border-black flex items-center gap-1 transition-transform active:translate-y-0.5"
+              className="shrink-0 px-2 py-1 text-xs font-black uppercase bg-stone-100 hover:bg-stone-200 border-2 border-black flex items-center gap-1 transition-transform active:translate-y-0.5 whitespace-nowrap"
               title="Ver todas las opciones de modo para este expediente"
             >
               <SlidersHorizontal className="w-3 h-3 text-stone-700" />

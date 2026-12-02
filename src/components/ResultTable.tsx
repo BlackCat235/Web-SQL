@@ -109,7 +109,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
       )}
 
       {/* Cuerpo de la Tabla */}
-      <div className="flex-1 overflow-auto bg-stone-50">
+      <div className="flex-1 overflow-auto overscroll-contain bg-stone-50">
         {!result && !error ? (
           <div className="h-full min-h-[160px] flex flex-col items-center justify-center p-6 text-center text-stone-500">
             <TableIcon className="w-10 h-10 mb-2 text-stone-300 stroke-1" />
@@ -126,9 +126,9 @@ export const ResultTable: React.FC<ResultTableProps> = ({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-stone-200 border-b-2 border-black sticky top-0 z-10">
-                <th className="p-2 font-mono font-bold text-stone-500 w-10 text-center border-r border-stone-300">#</th>
+                <th className="p-2 font-mono font-bold text-stone-500 w-10 text-center border-r border-stone-300 whitespace-nowrap">#</th>
                 {result.columns.map((col, idx) => (
-                  <th key={idx} className="p-2.5 font-mono font-black text-black border-r border-stone-300 last:border-r-0">
+                  <th key={idx} className="p-2.5 font-mono font-black text-black border-r border-stone-300 last:border-r-0 whitespace-nowrap">
                     {col}
                   </th>
                 ))}
@@ -149,11 +149,11 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                       rowIdx % 2 === 0 ? 'bg-white' : 'bg-stone-100/50'
                     }`}
                   >
-                    <td className="p-2 font-mono text-[11px] text-stone-400 text-center border-r border-stone-200 bg-stone-100/80">
+                    <td className="p-2 font-mono text-[11px] text-stone-400 text-center border-r border-stone-200 bg-stone-100/80 whitespace-nowrap">
                       {rowIdx + 1}
                     </td>
                     {row.map((val, colIdx) => (
-                      <td key={colIdx} className="p-2.5 font-mono text-stone-900 border-r border-stone-200 last:border-r-0">
+                      <td key={colIdx} className="p-2.5 font-mono text-stone-900 border-r border-stone-200 last:border-r-0 whitespace-nowrap">
                         {val === null ? (
                           <span className="italic text-stone-400 bg-stone-200 px-1 py-0.5 text-[10px] font-bold">
                             NULL

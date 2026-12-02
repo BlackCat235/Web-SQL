@@ -6,6 +6,11 @@
   * {
     border-color: #000000;
   }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
 }
 
 @layer components {
