@@ -102,8 +102,8 @@ export const ModeSelectorBar: React.FC<ModeSelectorBarProps> = ({
   };
 
   return (
-    <div className="bg-white border-2 border-black shadow-neo-sm p-2.5 sm:p-3 mb-3">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <div className="bg-white border-2 border-black shadow-neo-sm p-2.5 sm:p-3 mb-1 w-full min-w-0 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
         {/* Selector de Modos */}
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto flex-nowrap sm:flex-wrap w-full sm:w-auto pb-1 sm:pb-0">
           <span className="text-[10px] sm:text-xs font-black uppercase text-stone-500 mr-1 hidden sm:inline shrink-0">

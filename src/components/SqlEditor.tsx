@@ -133,7 +133,7 @@ export const SqlEditor: React.FC<SqlEditorProps> = ({
   };
 
   return (
-    <div className="neo-box flex flex-col h-full overflow-hidden bg-stone-900 border-4 border-black">
+    <div className="neo-box flex flex-col h-full w-full min-w-0 overflow-hidden bg-stone-900 border-4 border-black">
       {/* Barra de cabecera del editor */}
       <div className="bg-stone-800 border-b-2 border-black px-3 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -147,26 +147,28 @@ export const SqlEditor: React.FC<SqlEditorProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {onClear && (
-            <button
-              onClick={onClear}
-              className="flex items-center gap-1 bg-stone-700 hover:bg-stone-600 text-stone-200 border border-black px-2.5 py-1 text-xs font-bold transition-all active:translate-y-0.5"
-              title="Limpiar editor para escribir desde una hoja en blanco"
-            >
-              <Eraser className="w-3 h-3 text-stone-300" />
-              <span className="hidden sm:inline">Limpiar</span>
-            </button>
-          )}
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {onClear && (
+              <button
+                onClick={onClear}
+                className="flex items-center gap-1 bg-stone-700 hover:bg-stone-600 text-stone-200 border border-black px-2.5 py-1 text-xs font-bold transition-all active:translate-y-0.5"
+                title="Limpiar editor para escribir desde una hoja en blanco"
+              >
+                <Eraser className="w-3 h-3 text-stone-300" />
+                <span className="hidden sm:inline">Limpiar</span>
+              </button>
+            )}
 
-          <button
-            onClick={onReset}
-            className="flex items-center gap-1 bg-stone-700 hover:bg-stone-600 text-stone-200 border border-black px-2.5 py-1 text-xs font-bold transition-all active:translate-y-0.5"
-            title="Restablecer código del reto"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span className="hidden sm:inline">Restablecer</span>
-          </button>
+            <button
+              onClick={onReset}
+              className="flex items-center gap-1 bg-stone-700 hover:bg-stone-600 text-stone-200 border border-black px-2.5 py-1 text-xs font-bold transition-all active:translate-y-0.5"
+              title="Restablecer código del reto"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span className="hidden sm:inline">Restablecer</span>
+            </button>
+          </div>
 
           <button
             onClick={onExecute}

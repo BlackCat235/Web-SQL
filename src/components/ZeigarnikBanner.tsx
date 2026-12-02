@@ -72,7 +72,7 @@ export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({
         </div>
 
         {/* Pasos / Checkpoints del Caso */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 min-w-0">
           {currentModule.challenges.map((c, idx) => {
             const isDone = !!completedChallenges[c.id];
             const isCurrent = c.id === currentChallengeId;
@@ -81,7 +81,7 @@ export const ZeigarnikBanner: React.FC<ZeigarnikBannerProps> = ({
               <button
                 key={c.id}
                 onClick={() => onSelectChallenge(c.id)}
-                className={`flex items-center gap-1 px-2.5 py-1 text-xs font-black border-2 border-black transition-all active:translate-y-0.5 ${
+                className={`shrink-0 flex items-center gap-1 px-2.5 py-1 text-xs font-black border-2 border-black transition-all active:translate-y-0.5 ${
                   isCurrent
                     ? 'bg-black text-white shadow-neo-sm'
                     : isDone

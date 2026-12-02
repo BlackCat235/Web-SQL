@@ -424,7 +424,7 @@ export const App: React.FC = () => {
           </div>
 
           {/* Área de Trabajo Principal del Campus */}
-          <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+          <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto p-3 sm:p-4 flex flex-col gap-3">
             {/* Selector de Modo de Juego y Temporizador (v2.0) */}
             <ModeSelectorBar
               challengeId={currentChallenge.id}
@@ -435,10 +435,10 @@ export const App: React.FC = () => {
               onOpenCaseModeModal={() => setIsCaseModeModalOpen(true)}
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-w-0">
               {/* Columna Izquierda: Teoría, Misión y Pistas */}
               <section
-                className={`h-full min-h-[420px] ${
+                className={`h-full min-h-[420px] min-w-0 ${
                   isSidebarCollapsed
                     ? mobileTab === 'case'
                       ? 'block lg:hidden'
@@ -470,7 +470,7 @@ export const App: React.FC = () => {
 
               {/* Columna Derecha: Editor y Tabla de Resultados */}
               <section
-                className={`flex flex-col gap-4 ${
+                className={`flex flex-col gap-4 min-w-0 ${
                   isSidebarCollapsed ? 'lg:col-span-12' : 'lg:col-span-8'
                 } ${
                   mobileTab !== 'case' ? 'flex' : 'hidden lg:flex'
@@ -478,7 +478,7 @@ export const App: React.FC = () => {
               >
                 {/* Editor SQL */}
                 <div
-                  className={`min-h-[260px] sm:min-h-[300px] flex-1 ${
+                  className={`min-h-[260px] sm:min-h-[300px] min-w-0 flex-1 ${
                     mobileTab === 'editor' ? 'block' : 'hidden lg:block'
                   }`}
                 >
@@ -497,7 +497,7 @@ export const App: React.FC = () => {
 
                 {/* Tabla de Resultados */}
                 <div
-                  className={`min-h-[240px] sm:min-h-[280px] flex-1 ${
+                  className={`min-h-[240px] sm:min-h-[280px] min-w-0 flex-1 ${
                     mobileTab === 'results' ? 'block' : 'hidden lg:block'
                   }`}
                 >
