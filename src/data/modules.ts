@@ -179,21 +179,21 @@ CREATE TABLE canciones (
 );
 
 INSERT INTO artistas (id, nombre, pais) VALUES
-(1, 'Rosalía', 'España'),
-(2, 'Bad Bunny', 'Puerto Rico'),
-(3, 'Bizarrap', 'Argentina'),
-(4, 'Shakira', 'Colombia');
+(1, 'Queen', 'Reino Unido'),
+(2, 'Michael Jackson', 'Estados Unidos'),
+(3, 'Soda Stereo', 'Argentina'),
+(4, 'a-ha', 'Noruega');
 
 INSERT INTO canciones (id, titulo, artista_id, duracion_segundos, reproducciones) VALUES
-(1, 'Despechá', 1, 157, 850000),
-(2, 'Motomami', 1, 190, 420000),
-(3, 'Tití Me Preguntó', 2, 243, 1200000),
-(4, 'Me Porto Bonito', 2, 178, 1450000),
-(5, 'Monaco', 2, 267, 980000),
-(6, 'Bzrp Music Sessions #53', 3, 213, 1600000),
-(7, 'Bzrp Music Sessions #52', 3, 201, 1800000),
-(8, 'Hips Don''t Lie', 4, 218, 1100000),
-(9, 'Acróstico', 4, 170, 650000);
+(1, 'Another One Bites the Dust', 1, 215, 1450000),
+(2, 'Radio Ga Ga', 1, 343, 980000),
+(3, 'Billie Jean', 2, 294, 1950000),
+(4, 'Thriller', 2, 357, 1720000),
+(5, 'Beat It', 2, 258, 1380000),
+(6, 'Persiana Americana', 3, 293, 1250000),
+(7, 'Cuando Pase el Temblor', 3, 229, 1100000),
+(8, 'Take On Me', 4, 225, 1850000),
+(9, 'The Sun Always Shines on T.V.', 4, 306, 890000);
 `,
     challenges: [
       {
