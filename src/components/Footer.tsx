@@ -145,20 +145,22 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAuth, onHeartT
       </div>
 
       {/* Franja Inferior */}
-      <div className="border-t border-stone-800 bg-black py-4 px-4 text-center text-xs text-stone-400 font-medium">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="flex items-center justify-center gap-1">
+      <div className="border-t border-stone-800 bg-black py-3.5 px-3 sm:px-4 text-[11px] sm:text-xs text-stone-400 font-medium">
+        <div className="max-w-7xl mx-auto flex flex-row items-center justify-between gap-2 whitespace-nowrap">
+          <p className="flex items-center gap-1 min-w-0">
             <span>Hecho con</span>
             <span
               onClick={onHeartTrigger}
-              className="inline-flex items-center select-none cursor-default"
+              className="inline-flex items-center select-none cursor-default shrink-0"
             >
               <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
             </span>
-            <span>para la comunidad hispanohablante. 100% Gratuito y Libre.</span>
+            <span>
+              para la comunidad<span className="hidden md:inline"> hispanohablante. 100% Gratuito y Libre.</span>
+            </span>
           </p>
-          <p className="text-stone-500 text-[11px]">
-            © {new Date().getFullYear()} SQLab ES. Proyecto de Código Abierto.
+          <p className="text-stone-500 text-[11px] shrink-0">
+            © {new Date().getFullYear()} SQLab ES<span className="hidden md:inline">. Proyecto de Código Abierto.</span>
           </p>
         </div>
       </div>
